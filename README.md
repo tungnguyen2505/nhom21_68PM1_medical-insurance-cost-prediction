@@ -2,7 +2,7 @@
 
 **Medical Insurance Cost Prediction** là đề tài bài tập lớn môn Học máy, sử dụng bài toán hồi quy để dự đoán biến `charges` từ các đặc điểm nhân khẩu học và sức khỏe trong bộ dữ liệu Medical Cost Personal Datasets.
 
-> **Trạng thái:** Dự án đang trong giai đoạn chuẩn bị. Dữ liệu đã có trong repository; các notebook phân tích, huấn luyện và tệp dự đoán hiện chưa có nội dung. Chưa có mô hình đã huấn luyện hoặc kết quả đánh giá để báo cáo.
+> **Trạng thái:** Dự án đang trong giai đoạn chuẩn bị. Dữ liệu đã có trong repository; các notebook chính hiện chưa có nội dung; `predict.py` đã hỗ trợ dữ liệu mới dạng dict/CSV và CLI. Chưa có mô hình đã huấn luyện hoặc kết quả đánh giá để báo cáo.
 
 ## Mục tiêu nghiên cứu
 
@@ -38,7 +38,7 @@ Dữ liệu được tải từ [kho GitHub Machine Learning with R datasets](ht
 │   ├── notebooks/
 │   │   ├── 01_EDA_Preprocessing.ipynb
 │   │   └── 02_Modeling_Evaluation.ipynb
-│   ├── predict.py              # Chưa triển khai
+│   ├── predict.py              # Dự đoán dict/CSV và CLI
 │   ├── requirements.txt
 │   └── README.md
 ├── 04_Video_Demo/              # Dự kiến lưu video minh họa
@@ -65,7 +65,7 @@ python -m pip install -r 03_SourceCode/requirements.txt
 jupyter notebook
 ```
 
-Trên Windows PowerShell, thay lệnh kích hoạt bằng `.\.venv\Scripts\Activate.ps1`. Trong Jupyter, mở các notebook ở `03_SourceCode/notebooks/` theo thứ tự `01`, `02`. **Hiện cả hai notebook đều trống**, vì vậy chưa có phân tích hoặc quy trình huấn luyện để chạy. File `03_SourceCode/predict.py` cũng đang trống và chưa hỗ trợ dự đoán.
+Trên Windows PowerShell, thay lệnh kích hoạt bằng `.\.venv\Scripts\Activate.ps1`. Trong Jupyter, mở các notebook ở `03_SourceCode/notebooks/` theo thứ tự `01`, `02`. **Hiện cả hai notebook đều trống**, vì vậy chưa có phân tích hoặc quy trình huấn luyện để chạy. Xem [hướng dẫn dự đoán và kiểm thử](03_SourceCode/README.md) để sử dụng `predict.py` với pipeline đã huấn luyện.
 
 Các thư viện trong `requirements.txt` chưa được ghim phiên bản; môi trường cài đặt tại những thời điểm khác nhau có thể cho kết quả khác nhau. Khi thực nghiệm được triển khai, cần ghi lại phiên bản Python, thư viện và cấu hình chạy để có thể tái lập.
 
