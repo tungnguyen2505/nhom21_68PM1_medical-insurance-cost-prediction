@@ -78,7 +78,8 @@ Các đường dẫn sau được tính từ thư mục gốc của project.
 │   ├── insurance.csv
 │   └── README.md
 ├── 01_Report/
-│   └── T47_Chuong_4_Ket_qua_thuc_nghiem_va_danh_gia.docx
+│   ├── Chuong_1_Gioi_thieu_bai_toan_va_muc_tieu.docx
+│   └── Chuong_4_Ket_qua_thuc_nghiem_va_danh_gia.docx
 └── 03_SourceCode/
     ├── notebooks/
     │   ├── 01_EDA_Preprocessing.ipynb
