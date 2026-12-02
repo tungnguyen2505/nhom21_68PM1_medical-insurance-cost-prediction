@@ -2,7 +2,7 @@
 
 **Medical Insurance Cost Prediction** là đề tài bài tập lớn môn Học máy, sử dụng bài toán hồi quy để dự đoán biến `charges` từ các đặc điểm nhân khẩu học và sức khỏe trong bộ dữ liệu Medical Cost Personal Datasets.
 
-> **Trạng thái:** Dự án đang trong giai đoạn chuẩn bị. Dữ liệu đã có trong repository; các notebook chính hiện chưa có nội dung; `predict.py` đã hỗ trợ dữ liệu mới dạng dict/CSV và CLI. Chưa có mô hình đã huấn luyện hoặc kết quả đánh giá để báo cáo.
+> **Trạng thái:** Đã hoàn thiện notebook `01_EDA_Preprocessing.ipynb` với EDA, làm sạch dữ liệu và pipeline tiền xử lý. Notebook `02_Modeling_Evaluation.ipynb` còn là khung trống; `predict.py` đã hỗ trợ dữ liệu mới dạng dict/CSV và CLI. Chưa có mô hình đã huấn luyện hoặc kết quả đánh giá để báo cáo.
 
 ## Mục tiêu nghiên cứu
 
@@ -65,7 +65,7 @@ python -m pip install -r 03_SourceCode/requirements.txt
 jupyter notebook
 ```
 
-Trên Windows PowerShell, thay lệnh kích hoạt bằng `.\.venv\Scripts\Activate.ps1`. Trong Jupyter, mở các notebook ở `03_SourceCode/notebooks/` theo thứ tự `01`, `02`. **Hiện cả hai notebook đều trống**, vì vậy chưa có phân tích hoặc quy trình huấn luyện để chạy. Xem [hướng dẫn dự đoán và kiểm thử](03_SourceCode/README.md) để sử dụng `predict.py` với pipeline đã huấn luyện.
+Trên Windows PowerShell, thay lệnh kích hoạt bằng `.\.venv\Scripts\Activate.ps1`. Trong Jupyter, mở các notebook ở `03_SourceCode/notebooks/` theo thứ tự `01`, `02`. **Notebook 01 đã hoàn thiện:** chọn Restart Kernel and Run All Cells để chạy 18 cell code có Markdown giải thích và comment; kết quả chạy đã được lưu, các kiểm tra đều PASS. Notebook 02 hiện còn trống. Xem [hướng dẫn dự đoán và kiểm thử](03_SourceCode/README.md) để sử dụng `predict.py` với pipeline đã huấn luyện.
 
 Các thư viện trong `requirements.txt` chưa được ghim phiên bản; môi trường cài đặt tại những thời điểm khác nhau có thể cho kết quả khác nhau. Khi thực nghiệm được triển khai, cần ghi lại phiên bản Python, thư viện và cấu hình chạy để có thể tái lập.
 
@@ -86,3 +86,7 @@ Bộ dữ liệu có kích thước nhỏ và thông tin về thời gian, phư�
 ## Trích dẫn dữ liệu
 
 Khi sử dụng bộ dữ liệu trong báo cáo, hãy ghi rõ nguồn, địa chỉ và ngày truy cập; kiểm tra giấy phép trên trang nguồn trước khi tái sử dụng hoặc phân phối. Thông tin chi tiết được lưu tại [data/README.md](data/README.md).
+
+## Notebook 01 — EDA và tiền xử lý
+
+Notebook chạy độc lập từ thư mục dự án hoặc thư mục con, đọc `data/insurance.csv` và xuất 11 hình vào `03_SourceCode/figures/eda_preprocessing/`. Sau khi bỏ một dòng trùng, chia 1.069 dòng train và 268 dòng test (`random_state=42`). Pipeline tạo đặc trưng, điền khuyết, chuẩn hóa và one-hot encoding chỉ fit trên train. EDA đã quan sát toàn bộ dữ liệu, nên test không phải tập hoàn toàn chưa từng được khảo sát.

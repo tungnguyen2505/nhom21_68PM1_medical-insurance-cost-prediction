@@ -54,3 +54,7 @@ lưu artifact trong thư mục tạm và chạy CLI ở tiến trình mới. Hai
 `examples/new_customers.csv` được kiểm tra qua cả dict và CSV, so sánh với kết quả
 pipeline gọi trực tiếp. Có kiểm tra đầu vào lỗi, file thiếu và đầu ra không hợp lệ.
 Đây là kiểm thử chức năng, chưa phải đánh giá chất lượng mô hình cuối cùng.
+
+## Notebook EDA và tiền xử lý
+
+[01_EDA_Preprocessing.ipynb](notebooks/01_EDA_Preprocessing.ipynb) đã hoàn thiện với Markdown, comment và kết quả chạy đủ 18 cell code không lỗi. Chọn Restart Kernel and Run All Cells; hình lưu ở `figures/eda_preprocessing/`. Notebook gồm EDA, xử lý trùng/ngoại lai, chia train/test và pipeline tiền xử lý chỉ fit trên train. Notebook 02 vẫn là khung trống.
