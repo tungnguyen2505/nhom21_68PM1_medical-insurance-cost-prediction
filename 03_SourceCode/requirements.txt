@@ -1,7 +1,26 @@
-numpy
-pandas
-scikit-learn
-matplotlib
-seaborn
-joblib
-jupyter
+# Môi trường kiểm chứng: Python 3.14.10
+# Ghim phiên bản chính xác (exact pin) cho các thư viện trực tiếp của dự án
+# nhằm đảm bảo tái lập kết quả thực nghiệm và tương thích khi nạp artifact joblib.
+
+# Xử lý dữ liệu & tính toán khoa học
+numpy==2.5.4
+pandas==3.1.1
+scipy==1.18.1
+
+# Học máy & tuần tự hóa mô hình
+scikit-learn==1.9.1
+xgboost==3.4.1
+joblib==1.6.0
+cloudpickle==3.1.2
+
+# Trực quan hóa dữ liệu
+matplotlib==3.11.2
+seaborn==0.13.2
+
+# Môi trường Jupyter & thực thi notebook
+jupyter==1.1.1
+notebook==7.6.5
+jupyterlab==4.6.6
+ipykernel==7.4.0
+ipython==9.18.1
+nbconvert==7.17.2
