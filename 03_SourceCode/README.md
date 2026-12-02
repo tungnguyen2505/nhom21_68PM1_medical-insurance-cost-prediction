@@ -76,3 +76,24 @@ Sáu test kiểm tra dict/CSV/CLI, chuẩn hóa đầu vào và các ca lỗi. T
 - Notebook 01: 18 cell code; notebook 02: 17 cell code. Không có cell lỗi ở lần kiểm chứng.
 - Bộ kiểm thử `test_predict.py`: 6/6 test đạt; CLI nạp được `best_model.joblib` và dự đoán hai khách hàng mẫu ở tiến trình riêng.
 - File CSV gốc giữ nguyên nội dung sau khi chuyển thư mục. Các notebook nháp, hình cũ và artifact trung gian (`models/stages/`) đã được dọn gọn khỏi thư mục làm việc (lịch sử đầy đủ vẫn được lưu trên Git).
+
+
+## Demo Streamlit T40–T41
+
+Chạy từ thư mục gốc:
+
+```bash
+python -m streamlit run 03_SourceCode/app.py
+python 03_SourceCode/demo_predict.py --age 45 --bmi 35 --smoker yes --json
+```
+
+Giao diện có nhập hồ sơ, hồ sơ mẫu, dự đoán, so sánh thay đổi đầu vào và thông tin mô hình.
+Demo dùng `03_SourceCode/models/demo_random_forest.joblib` (bundle Random Forest T28 từ nhánh `tran-tung`), đi kèm `model_metadata.json`. `train_model.py` chỉ ghi lại artifact demo này.
+Pipeline chính của notebook 02 vẫn là `models/best_model.joblib`, dùng với CLI `predict.py --model ... --csv ...` hoặc `--json ...`.
+Hai mô hình có quy trình huấn luyện khác nhau; số liệu T28 trên giao diện/video là kết quả lịch sử, không phải kết quả notebook 02 hiện tại. Notebook T28 tham chiếu nằm trong lịch sử commit `c1056cb`, đường dẫn `03_SourceCode/notebooks/test.ipynb`.
+
+Video có sẵn: `03_SourceCode/demo/demo_video.mp4`; kịch bản và công cụ dựng video nằm cạnh video, các thư viện bổ sung trong `03_SourceCode/demo/requirements.txt`.
+
+### Kiểm tra bản merge T40–T41 (03/12/2026)
+
+Đã kiểm tra cú pháp 12 file Python và `git diff --check`. Chưa xác nhận lại kiểm thử runtime trên Windows: môi trường Python 3.14.8 với requirements đã ghim bị treo khi import `scipy.special`, trước khi chạy test/CLI/Streamlit. Kết quả kiểm chứng hai notebook phía trên là của lần kiểm tra cấu trúc trước merge.

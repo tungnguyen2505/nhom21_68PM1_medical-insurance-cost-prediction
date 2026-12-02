@@ -24,3 +24,7 @@ jupyterlab==4.6.6
 ipykernel==7.4.0
 ipython==9.18.1
 nbconvert==7.17.2
+
+# Streamlit demo T40
+streamlit==1.68.0
+imageio-ffmpeg==0.8.2

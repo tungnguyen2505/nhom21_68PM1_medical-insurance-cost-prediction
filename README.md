@@ -81,3 +81,20 @@ EDA đã quan sát toàn bộ dữ liệu nên test không phải tập hoàn to
 ## Chuẩn bị gói nộp
 
 Giữ bốn thư mục theo đề. Khi đóng gói, loại `.git/`, `.idea/`, `03_SourceCode/venv/`, `__pycache__/`, `.ipynb_checkpoints/` và thư mục tạm `03_SourceCode/models/stages/` (nếu sinh lại khi chạy lại notebook 02); giữ `best_model.joblib`, dữ liệu, module Python, hai notebook chính và `requirements.txt`.
+
+
+## Demo Streamlit T40–T41
+
+Chạy từ thư mục gốc:
+
+```bash
+python -m streamlit run 03_SourceCode/app.py
+python 03_SourceCode/demo_predict.py --age 45 --bmi 35 --smoker yes --json
+```
+
+Giao diện có nhập hồ sơ, hồ sơ mẫu, dự đoán, so sánh thay đổi đầu vào và thông tin mô hình.
+Demo dùng `03_SourceCode/models/demo_random_forest.joblib` (bundle Random Forest T28 từ nhánh `tran-tung`), đi kèm `model_metadata.json`. `train_model.py` chỉ ghi lại artifact demo này.
+Pipeline chính của notebook 02 vẫn là `models/best_model.joblib`, dùng với CLI `predict.py --model ... --csv ...` hoặc `--json ...`.
+Hai mô hình có quy trình huấn luyện khác nhau; số liệu T28 trên giao diện/video là kết quả lịch sử, không phải kết quả notebook 02 hiện tại. Notebook T28 tham chiếu nằm trong lịch sử commit `c1056cb`, đường dẫn `03_SourceCode/notebooks/test.ipynb`.
+
+Video có sẵn: `03_SourceCode/demo/demo_video.mp4`; kịch bản và công cụ dựng video nằm cạnh video, các thư viện bổ sung trong `03_SourceCode/demo/requirements.txt`.

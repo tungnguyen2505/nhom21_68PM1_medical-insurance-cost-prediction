@@ -8,3 +8,10 @@ __pycache__/
 .idea/
 # Recreated intermediate training artifacts
 03_SourceCode/models/stages/
+
+# Generated demo recordings
+03_SourceCode/demo/audio/
+03_SourceCode/demo/frames/
+03_SourceCode/demo/raw/
+03_SourceCode/demo/segments/
+03_SourceCode/demo/slides/
