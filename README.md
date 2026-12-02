@@ -2,7 +2,7 @@
 
 **Medical Insurance Cost Prediction** là đề tài bài tập lớn môn Học máy, xây dựng bài toán hồi quy dự đoán chi phí y tế cá nhân (`charges`, đơn vị USD) từ 6 đặc trưng nhân khẩu học và sức khỏe trong bộ dữ liệu *Medical Cost Personal Datasets*.
 
-> **Trạng thái hiện tại:** Đã hoàn thiện dữ liệu, các notebook thực nghiệm (EDA, xử lý dữ liệu trùng/outlier, huấn luyện & tinh chỉnh mô hình, đường cong học/kiểm định, phân tích mức độ quan trọng đặc trưng), 17 biểu đồ trực quan, file [03_SourceCode/requirements.txt](03_SourceCode/requirements.txt) ghim phiên bản chính xác, cùng module dự đoán [03_SourceCode/predict.py](03_SourceCode/predict.py) và bộ kiểm thử tích hợp [03_SourceCode/test_predict.py](03_SourceCode/test_predict.py). Notebook tổng hợp `01_EDA_Preprocessing.ipynb` đã có EDA, làm sạch, chia train/test và pipeline tiền xử lý; `02_Modeling_Evaluation.ipynb` vẫn chờ hợp nhất bản cuối từ các nhánh làm việc của nhóm; chưa có artifact `.joblib` chính thức đi kèm trong repository.
+> **Trạng thái trên nhánh `main`:** Toàn bộ nhánh làm việc của 4 thành viên (`TungNguyen`, `KieuTien`, `tran-tung`, và các commit của Khánh Tiến) đã được hợp nhất vào `main`. Đã hoàn thiện notebook EDA & tiền xử lý ([01_EDA_Preprocessing.ipynb](03_SourceCode/notebooks/01_EDA_Preprocessing.ipynb)), chuỗi modeling/CV/tuning/đánh giá Test ([T11_T15_Data_Baseline.ipynb](03_SourceCode/notebooks/T11_T15_Data_Baseline.ipynb) $\rightarrow$ [T25_Model_Selection_CV.ipynb](03_SourceCode/notebooks/T25_Model_Selection_CV.ipynb) $\rightarrow$ [T31_T32_Test_Comparison.ipynb](03_SourceCode/notebooks/T31_T32_Test_Comparison.ipynb) $\rightarrow$ [02_Modeling_Evaluation.ipynb](03_SourceCode/notebooks/02_Modeling_Evaluation.ipynb)), phân tích lỗi ([draft_N3_T33_ErrorAnalysis.ipynb](03_SourceCode/notebooks/draft_N3_T33_ErrorAnalysis.ipynb)), phân tích Feature Importance ([draft_Feature_Importance.ipynb](03_SourceCode/notebooks/draft_Feature_Importance.ipynb)), artifact mô hình tối ưu [03_SourceCode/models/best_model.joblib](03_SourceCode/models/best_model.joblib), module suy luận [03_SourceCode/predict.py](03_SourceCode/predict.py) kèm kiểm thử [03_SourceCode/test_predict.py](03_SourceCode/test_predict.py), và [03_SourceCode/requirements.txt](03_SourceCode/requirements.txt) ghim phiên bản chính xác. Các sản phẩm nộp cuối (báo cáo PDF ở `01_Report/`, slide ở `02_Slide/`, webapp/video demo T40–T41) đang tiếp tục hoàn thiện.
 
 ## Mục lục
 
@@ -12,7 +12,7 @@
 - [Yêu cầu môi trường & Hướng dẫn cài đặt](#yêu-cầu-môi-trường--hướng-dẫn-cài-đặt)
 - [Hướng dẫn chạy Notebook](#hướng-dẫn-chạy-notebook)
 - [Hướng dẫn sử dụng `predict.py` và kiểm thử](#hướng-dẫn-sử-dụng-predictpy-và-kiểm-thử)
-- [Quy trình thực nghiệm & Phát hiện chính](#quy-trình-thực-nghiệm--phát-hiện-chính)
+- [Tóm tắt kết quả thực nghiệm chính](#tóm-tắt-kết-quả-thực-nghiệm-chính)
 - [Xử lý sự cố thường gặp](#xử-lý-sự-cố-thường-gặp)
 - [Giới hạn & Trích dẫn dữ liệu](#giới-hạn--trích-dẫn-dữ-liệu)
 
@@ -21,9 +21,9 @@
 ## Mục tiêu nghiên cứu
 
 - Khảo sát phân phối, tương quan, tương tác phi tuyến, bản ghi trùng lặp và giá trị ngoại lai của dữ liệu chi phí y tế cá nhân.
-- Xây dựng quy trình tiền xử lý và kỹ nghệ đặc trưng (Feature Engineering) khép kín trong `Pipeline` nhằm chống rò rỉ dữ liệu (*data leakage*).
-- Huấn luyện, tinh chỉnh và so sánh nhiều họ mô hình hồi quy (tuyến tính, điều chuẩn Ridge/Lasso, Random Forest, Gradient Boosting, HistGradientBoosting, XGBoost) kèm biến đổi mục tiêu `log(charges)`.
-- Đánh giá mô hình bằng kiểm định chéo (5-Fold CV) và tập kiểm thử độc lập (MAE, RMSE, $R^2$); giải thích mô hình qua Permutation Importance, Tree MDI và hệ số hồi quy; đóng gói giao diện dự đoán `predict.py` có kiểm tra hợp lệ đầu vào.
+- Xây dựng quy trình tiền xử lý và kỹ nghệ đặc trưng (Feature Engineering) khép kín trong `Pipeline` + `ColumnTransformer` nhằm chống rò rỉ dữ liệu (*data leakage*).
+- Huấn luyện, tinh chỉnh và so sánh đa mô hình hồi quy (Dummy Baseline, Linear, Ridge, Lasso, ElasticNet, k-NN, Decision Tree, Random Forest, Gradient Boosting, HistGradientBoosting, XGBoost) kèm thử nghiệm biến đổi mục tiêu `log(charges)`.
+- Đánh giá mô hình bằng kiểm định chéo 5-Fold CV trên tập Train, chấm điểm độc lập 1 lần duy nhất trên tập Test (RMSE, MAE, $R^2$, MAPE), phân tích lỗi (*Error Analysis*), phân tích mức độ quan trọng đặc trưng (*Feature Importance*) và đóng gói pipeline suy luận (`best_model.joblib` + `predict.py`).
 
 Dự án phục vụ mục đích học tập và nghiên cứu học thuật, **không** dùng để đưa ra quyết định định phí bảo hiểm hoặc tư vấn y tế thực tế.
 
@@ -43,8 +43,8 @@ File [data/insurance.csv](data/insurance.csv) gồm **1.338 bản ghi và 7 cộ
 | `region` | Phân loại | Khu vực cư trú tại Mỹ: `northeast`, `northwest`, `southeast`, `southwest` | Đầu vào |
 | `charges` | Số thực | Chi phí y tế cá nhân được tính bởi bảo hiểm (USD) | Mục tiêu (`y`) |
 
-**Ghi nhận chất lượng dữ liệu từ EDA:**
-- Phát hiện **1 dòng trùng hoàn toàn** ở cả 7 cột (dòng 581 trùng dòng 195, `charges = 1639.5631`) $\rightarrow$ loại bỏ trước khi chia Train/Test, còn **1.337 bản ghi sạch**.
+**Ghi nhận chất lượng dữ liệu từ EDA ([01_EDA_Preprocessing.ipynb](03_SourceCode/notebooks/01_EDA_Preprocessing.ipynb)):**
+- Phát hiện **1 dòng trùng hoàn toàn** ở cả 7 cột (dòng 581 trùng dòng 195, `charges = 1639.5631`) $\rightarrow$ loại bỏ trước khi chia Train/Test, còn **1.337 bản ghi sạch** (`1.069 Train / 268 Test`, phân tầng theo `smoker`, `random_state=42`).
 - Giữ nguyên toàn bộ giá trị `charges` cao (139 điểm vượt ngưỡng $1{,}5 \times \text{IQR}$ toàn cục, trong đó 97,8% là người hút thuốc và 96,4% béo phì) vì đây là phân nhóm rủi ro thật; thực nghiệm CV chứng minh loại hoặc cắt (*cap*) các điểm này làm tăng RMSE thêm 11–27%.
 
 Dữ liệu được tải từ [Machine Learning with R datasets (GitHub)](https://github.com/stedy/Machine-Learning-with-R-datasets/blob/master/insurance.csv), khớp với bộ [Medical Cost Personal Datasets trên Kaggle](https://www.kaggle.com/datasets/mirichoi0218/insurance). Xem chi tiết nguồn, bản quyền và ngày tải tại [data/README.md](data/README.md).
@@ -55,34 +55,43 @@ Dữ liệu được tải từ [Machine Learning with R datasets (GitHub)](http
 
 ```text
 .
-├── 01_Report/                                    # Thư mục lưu báo cáo (chờ cập nhật)
-├── 02_Slide/                                     # Thư mục lưu slide thuyết trình (chờ cập nhật)
+├── 01_Report/                                    # Thư mục lưu báo cáo PDF (chờ nộp bản cuối)
+├── 02_Slide/                                     # Thư mục lưu slide thuyết trình PDF (chờ nộp bản cuối)
 ├── 03_SourceCode/
 │   ├── examples/
 │   │   └── new_customers.csv                     # 2 mẫu khách hàng mới để chạy thử predict.py
-│   ├── figures/                                  # 17 biểu đồ PNG xuất từ EDA & Feature Importance
-│   ├── models/                                   # Thư mục lưu artifact .joblib khi đóng gói mô hình cuối
+│   ├── figures/                                  # Biểu đồ PNG xuất từ EDA, Modeling, Error Analysis & Feature Importance
+│   │   └── eda_preprocessing/                    # 11 biểu đồ chuẩn xuất từ 01_EDA_Preprocessing.ipynb
+│   ├── models/
+│   │   ├── best_model.joblib                     # Full Pipeline tối ưu (ElasticNet_tuned) sẵn sàng cho predict.py
+│   │   └── stages/                               # Dữ liệu sạch, split Train, candidate pipelines & metadata tái lập
 │   ├── notebooks/
-│   │   ├── 01_EDA_Preprocessing.ipynb            # EDA, làm sạch, chia train/test và pipeline tiền xử lý
-│   │   ├── 02_Modeling_Evaluation.ipynb          # Khung notebook Modeling tổng hợp (chờ hợp nhất bản cuối)
-│   │   ├── draft_N3_EDA.ipynb                    # EDA hoàn chỉnh: target, từng biến, tương tác, trùng & outlier
-│   │   ├── draft_N3_EDA_T08_T09.ipynb            # Phân tích biến phân loại, tương quan & tương tác (T08–T09)
-│   │   ├── draft_N3_Modeling_T24_T26.ipynb       # So sánh Random Forest vs Boosting & log(charges) (T24, T26)
-│   │   ├── draft_N3_T29_Tuning.ipynb             # Tinh chỉnh siêu tham số RandomizedSearchCV cho Boosting (T29)
-│   │   ├── draft_N3_T30_Curves.ipynb             # Learning Curve & Validation Curve chẩn đoán bias–variance (T30)
-│   │   └── draft_Feature_Importance.ipynb        # Permutation Importance, Tree MDI, hệ số tuyến tính & đối chiếu EDA
-│   ├── predict.py                                # Module & CLI dự đoán charges (dict/CSV/JSON) có validate đầu vào
+│   │   ├── 01_EDA_Preprocessing.ipynb            # EDA toàn diện, xử lý trùng/outlier, split & pipeline tiền xử lý (T05–T10, T16)
+│   │   ├── T11_T15_Data_Baseline.ipynb           # Kiểm tra Imputer, Feature Ablation, Split T13, ColumnTransformer & Baseline (T11–T15)
+│   │   ├── T25_Model_Selection_CV.ipynb          # Khung 5-Fold CV chung cho 21 ứng viên (Linear..XGBoost), tuning & curves (T25–T30)
+│   │   ├── T31_T32_Test_Comparison.ipynb         # Đánh giá độc lập 1 lần trên Test holdout & bảng so sánh đa chỉ số (T31–T32)
+│   │   ├── 02_Modeling_Evaluation.ipynb          # Xác minh tái lập (T36) & đóng gói/kiểm tra best_model.joblib (T37)
+│   │   ├── draft_N3_T33_ErrorAnalysis.ipynb      # Phân tích lỗi chuyên sâu (Residual, Predicted vs Actual) trên best_model (T33, T35)
+│   │   ├── draft_Feature_Importance.ipynb        # Permutation Importance (CV & Test), Tree MDI, hệ số tuyến tính & đối chiếu EDA (T34)
+│   │   ├── test.ipynb                            # Thực nghiệm chi tiết T05, T08, Linear/Ridge/Lasso/ElasticNet, k-NN, DT, RF & tuning (T20–T23, T27–T28)
+│   │   ├── draft_N3_EDA.ipynb                    # Bản nháp EDA chi tiết trước khi hoàn thiện 01_EDA_Preprocessing.ipynb
+│   │   ├── draft_N3_EDA_T08_T09.ipynb            # Bản nháp tách riêng T08–T09
+│   │   ├── draft_N3_Modeling_T24_T26.ipynb       # Bản nháp tách riêng Boosting & log(charges) (T24, T26)
+│   │   ├── draft_N3_T29_Tuning.ipynb             # Bản nháp tách riêng RandomizedSearchCV nhóm Boosting (T29)
+│   │   ├── draft_N3_T30_Curves.ipynb             # Bản nháp tách riêng Learning & Validation Curve (T30)
+│   │   └── test_modeling.ipynb                   # Bản nháp modeling ban đầu trước khi tách chuỗi T11–T37
+│   ├── reports/                                  # Bảng kết quả CSV (CV, ablation, tuning, Test) & t36_reproducibility.json
+│   ├── modeling_common.py                        # Module Python dùng chung (FE, ColumnTransformer, Pipeline, CV) cho notebook & joblib
+│   ├── predict.py                                # Module & CLI dự đoán charges (dict/CSV/JSON) có validate đầu vào (T38)
 │   ├── test_predict.py                           # Bộ kiểm thử tích hợp unittest cho predict.py (6 test cases)
-│   ├── requirements.txt                          # Danh sách thư viện ghim phiên bản chính xác (exact pin)
-│   └── README.md                                 # Tài liệu kỹ thuật chi tiết cho predict.py và kiểm thử
-├── 04_Video_Demo/                                # Thư mục lưu video minh họa (chờ cập nhật)
+│   ├── requirements.txt                          # Danh sách thư viện ghim phiên bản chính xác (exact pin — T39)
+│   └── README.md                                 # Tài liệu kỹ thuật chi tiết cho thư mục mã nguồn & predict.py
+├── 04_Video_Demo/                                # Thư mục lưu video demo dự phòng (chờ cập nhật)
 ├── data/
 │   ├── insurance.csv                             # Dữ liệu gốc (1.338 dòng × 7 cột, không chỉnh sửa trực tiếp)
 │   └── README.md                                 # Mô tả nguồn và cấu trúc dữ liệu
 └── README.md                                     # Tài liệu tổng quan và hướng dẫn sử dụng dự án
 ```
-
-*(Các thư mục rỗng có thể không hiển thị trên GitHub vì Git chỉ theo dõi tệp.)*
 
 ---
 
@@ -90,22 +99,22 @@ Dữ liệu được tải từ [Machine Learning with R datasets (GitHub)](http
 
 ### Phiên bản môi trường kiểm chứng
 
-Toàn bộ notebook thực nghiệm và bộ kiểm thử `test_predict.py` đã được chạy và xác minh trên môi trường sau (phiên bản chi tiết nằm tại [03_SourceCode/requirements.txt](03_SourceCode/requirements.txt)):
+Toàn bộ các bước suy luận với `best_model.joblib`, kiểm thử `test_predict.py`, kiểm tra tái lập T36/T33 và notebook thực nghiệm đã được xác minh trên môi trường sau (chi tiết đầy đủ trong [03_SourceCode/requirements.txt](03_SourceCode/requirements.txt)):
 
 | Thành phần | Phiên bản ghim | Vai trò chính |
 | --- | --- | --- |
-| **Python** | `3.14.10` | Môi trường thực thi kiểm chứng |
-| `numpy` / `pandas` / `scipy` | `2.5.4` / `3.1.1` / `1.18.1` | Xử lý bảng dữ liệu, biến đổi toán học, kiểm định thống kê |
+| **Python** | `3.14.10` *(artifact `best_model.joblib` tạo trên `3.13.3`, xác minh nạp khớp tuyệt đối trên `3.14.10`)* | Môi trường thực thi kiểm chứng |
+| `numpy` / `pandas` / `scipy` | `2.5.4` / `3.1.1` / `1.18.1` | Xử lý bảng dữ liệu, tính toán toán học, kiểm định thống kê |
 | `scikit-learn` / `xgboost` | `1.9.1` / `3.4.1` | Pipeline, tiền xử lý, mô hình hồi quy, CV, Permutation Importance |
-| `joblib` / `cloudpickle` | `1.6.0` / `3.1.2` | Lưu và nạp pipeline mô hình |
+| `joblib` / `cloudpickle` | `1.6.0` / `3.1.2` | Lưu và nạp toàn bộ pipeline mô hình |
 | `matplotlib` / `seaborn` | `3.11.2` / `0.13.2` | Trực quan hóa dữ liệu và xuất hình báo cáo |
 | `jupyter` / `notebook` / `jupyterlab` / `ipykernel` / `nbconvert` | `1.1.1` / `7.6.5` / `4.6.6` / `7.4.0` / `7.17.2` | Chạy notebook tương tác và thực thi tự động qua CLI |
 
-> **Lưu ý về khả năng tái lập:** Các thư viện trong [03_SourceCode/requirements.txt](03_SourceCode/requirements.txt) được ghim phiên bản chính xác (`==`) và chỉ chứa các gói trực tiếp (tương thích đa nền tảng Linux/macOS/Windows). Khi nạp lại artifact `.joblib`, cần dùng cùng phiên bản Python, `scikit-learn`, `numpy` và `joblib` như lúc huấn luyện để tránh cảnh báo hoặc lỗi giải tuần tự.
+> **Lưu ý về khả năng tái lập:** [03_SourceCode/requirements.txt](03_SourceCode/requirements.txt) chỉ ghim các thư viện trực tiếp với phiên bản chính xác (`==`), tương thích đa nền tảng Linux/macOS/Windows. Để nạp [03_SourceCode/models/best_model.joblib](03_SourceCode/models/best_model.joblib) không gặp cảnh báo không tương thích, hãy giữ đúng `scikit-learn==1.9.1` và `joblib==1.6.0`.
 
 ### Cài đặt từng bước
 
-Mở terminal tại **thư mục gốc dự án** sau khi tải mã nguồn về:
+Mở terminal tại **thư mục gốc dự án**:
 
 #### 1. Tải mã nguồn
 
@@ -146,10 +155,8 @@ python -m pip install -r 03_SourceCode/requirements.txt
 #### 4. Đăng ký kernel Jupyter (khuyến nghị) & kiểm tra nhanh môi trường
 
 ```bash
-# Đăng ký kernel từ môi trường ảo vừa tạo
 python -m ipykernel install --user --name insurance-ml --display-name "Python (.venv Insurance ML)"
 
-# Kiểm tra nhanh phiên bản các thư viện lõi
 python -c "import sys, numpy, pandas, scipy, sklearn, xgboost, matplotlib, seaborn, joblib; print('Python:', sys.version.split()[0], '| sklearn:', sklearn.__version__, '| xgboost:', xgboost.__version__, '| pandas:', pandas.__version__)"
 ```
 
@@ -157,82 +164,81 @@ python -c "import sys, numpy, pandas, scipy, sklearn, xgboost, matplotlib, seabo
 
 ## Hướng dẫn chạy Notebook
 
-### Danh sách notebook và thứ tự chạy khuyến nghị
+### Thứ tự chạy chuỗi notebook chính (tái lập đầy đủ từ dữ liệu thô $\rightarrow$ `best_model.joblib`)
 
-| Thứ tự | Notebook | Nội dung chính | Đầu ra / Ghi chú |
+| Thứ tự | Notebook | Task | Vai trò & Đầu ra |
 | :---: | --- | --- | --- |
-| 1 | [01_EDA_Preprocessing.ipynb](03_SourceCode/notebooks/01_EDA_Preprocessing.ipynb) | EDA, loại dòng trùng, kiểm chứng outlier, chia train/test và pipeline impute/scale/one-hot với đặc trưng tương tác | Xuất 11 hình vào `03_SourceCode/figures/eda_preprocessing/`; kiểm tra đầu ra bằng assert. Bản nháp EDA được giữ để tham khảo |
-| 2 | [draft_N3_EDA_T08_T09.ipynb](03_SourceCode/notebooks/draft_N3_EDA_T08_T09.ipynb) | Phân tích tách riêng biến phân loại, ma trận tương quan và tương tác `age`/`bmi` $\times$ `smoker` | Xuất 3 hình T08–T09 |
-| 3 | [draft_N3_Modeling_T24_T26.ipynb](03_SourceCode/notebooks/draft_N3_Modeling_T24_T26.ipynb) | Mốc đối chiếu Random Forest, nhóm Boosting (`GB`, `HGB`, `XGBoost`) và biến đổi `log(charges)` | Xuất biểu đồ đối chiếu T24, T26 |
-| 4 | [draft_N3_T29_Tuning.ipynb](03_SourceCode/notebooks/draft_N3_T29_Tuning.ipynb) | Tinh chỉnh siêu tham số `RandomizedSearchCV` (5-Fold CV) cho 3 mô hình Boosting | In bảng kết quả CV & `BEST_PARAMS_T29` |
-| 5 | [draft_N3_T30_Curves.ipynb](03_SourceCode/notebooks/draft_N3_T30_Curves.ipynb) | Learning Curve và Validation Curve (`max_depth`) chẩn đoán bias–variance | Xuất `learning_curve_comparison.png`, `validation_curve_max_depth.png` |
-| 6 | [draft_Feature_Importance.ipynb](03_SourceCode/notebooks/draft_Feature_Importance.ipynb) | Permutation Importance (5-Fold CV & Test holdout), Tree MDI, hệ số `OLS`/`RidgeCV`/`LassoCV`, đối chiếu EDA & Ablation CV | Xuất 6 hình `03_SourceCode/figures/fi_*.png` |
-| — | `02_Modeling_Evaluation.ipynb` | Khung tổng hợp modeling chính thức | **Hiện đang trống**, chờ hợp nhất bản cuối từ các notebook nháp |
+| 1 | [01_EDA_Preprocessing.ipynb](03_SourceCode/notebooks/01_EDA_Preprocessing.ipynb) | T05–T10, T16 | EDA toàn diện, kiểm chứng loại trùng/outlier bằng CV, pipeline tiền xử lý; xuất 11 hình vào `03_SourceCode/figures/eda_preprocessing/` |
+| 2 | [T11_T15_Data_Baseline.ipynb](03_SourceCode/notebooks/T11_T15_Data_Baseline.ipynb) | T11–T15 | Kiểm tra độ bền Imputer, Feature Ablation, chia Train/Test phân tầng chính thức & Baseline; lưu `models/stages/` và `reports/t15_baseline_cv_results.csv` |
+| 3 | [T25_Model_Selection_CV.ipynb](03_SourceCode/notebooks/T25_Model_Selection_CV.ipynb) | T20–T30 | Đánh giá & tinh chỉnh 21 ứng viên (Linear/Ridge/Lasso/ElasticNet, k-NN, DT, RF, GB, HGB, XGBoost + log-target) bằng 5-Fold CV; lưu `reports/t25_cv_results.csv`, `models/stages/cv_selection.json` |
+| 4 | [T31_T32_Test_Comparison.ipynb](03_SourceCode/notebooks/T31_T32_Test_Comparison.ipynb) | T31–T32 | Chấm điểm độc lập 1 lần trên Test holdout & xuất bảng so sánh đa chỉ số `reports/t31_t32_model_comparison.csv` |
+| 5 | [02_Modeling_Evaluation.ipynb](03_SourceCode/notebooks/02_Modeling_Evaluation.ipynb) | T36–T37 | Xác minh tính tái lập (`reports/t36_reproducibility.json`), refit pipeline thắng CV trên Train và đóng gói [03_SourceCode/models/best_model.joblib](03_SourceCode/models/best_model.joblib) |
+| 6 | [draft_N3_T33_ErrorAnalysis.ipynb](03_SourceCode/notebooks/draft_N3_T33_ErrorAnalysis.ipynb) | T33, T35 | Phân tích lỗi chuyên sâu (Actual vs Predicted, Residual Plot, sai số theo phân khúc `smoker × bmi`) trên chính `best_model.joblib` |
+| 7 | [draft_Feature_Importance.ipynb](03_SourceCode/notebooks/draft_Feature_Importance.ipynb) | T34 | Permutation Importance (5-Fold CV & Test holdout), Tree MDI, hệ số tuyến tính/RidgeCV/LassoCV, đối chiếu EDA & Ablation CV; xuất 6 hình `fi_*.png` |
 
-### Cách 1: Chạy tương tác bằng Jupyter Notebook / JupyterLab
+**Các notebook nghiên cứu chuyên sâu / bản nháp bổ sung:**
+- [test.ipynb](03_SourceCode/notebooks/test.ipynb): thực nghiệm chi tiết các mô hình cơ sở & tinh chỉnh (T05, T08, T20–T23, T27–T28).
+- [draft_N3_Modeling_T24_T26.ipynb](03_SourceCode/notebooks/draft_N3_Modeling_T24_T26.ipynb), [draft_N3_T29_Tuning.ipynb](03_SourceCode/notebooks/draft_N3_T29_Tuning.ipynb), [draft_N3_T30_Curves.ipynb](03_SourceCode/notebooks/draft_N3_T30_Curves.ipynb): phân tích tách riêng nhóm Boosting, log-target và Learning/Validation Curve.
 
-Sau khi kích hoạt môi trường ảo tại thư mục gốc dự án:
+### Cách 1: Chạy tương tác bằng JupyterLab / Jupyter Notebook
 
 ```bash
 jupyter lab 03_SourceCode/notebooks
-# Hoặc dùng giao diện cổ điển:
+# Hoặc giao diện cổ điển:
 # jupyter notebook 03_SourceCode/notebooks
 ```
 
-Trong giao diện Jupyter:
-1. Mở notebook theo thứ tự bảng trên.
-2. Chọn kernel **`Python (.venv Insurance ML)`** ở góc trên bên phải.
-3. Chạy **`Kernel → Restart & Run All`** để đảm bảo mọi biến, bảng và biểu đồ được tái tạo sạch từ đầu.
+Mở từng notebook theo thứ tự bảng trên, chọn kernel **`Python (.venv Insurance ML)`** rồi chạy **`Kernel → Restart & Run All`**.
 
 ### Cách 2: Chạy tự động qua dòng lệnh (không cần mở trình duyệt)
 
-Thích hợp khi muốn kiểm tra tái lập toàn bộ notebook và xuất lại biểu đồ từ đầu:
-
 ```bash
-# Ví dụ chạy trọn vẹn notebook EDA
+# Ví dụ chạy lại notebook EDA & Preprocessing
 python -m jupyter nbconvert --to notebook --execute --inplace \
   --ExecutePreprocessor.timeout=300 \
-  03_SourceCode/notebooks/draft_N3_EDA.ipynb
+  03_SourceCode/notebooks/01_EDA_Preprocessing.ipynb
 
-# Ví dụ chạy trọn vẹn notebook Feature Importance
+# Ví dụ chạy lại bước xác minh tái lập & đóng gói best_model.joblib (T36–T37)
 python -m jupyter nbconvert --to notebook --execute --inplace \
   --ExecutePreprocessor.timeout=300 \
-  03_SourceCode/notebooks/draft_Feature_Importance.ipynb
+  03_SourceCode/notebooks/02_Modeling_Evaluation.ipynb
 ```
 
-> **Lưu ý về thư mục làm việc:** Các notebook được thiết kế để đọc `../../data/insurance.csv` khi chạy từ `03_SourceCode/notebooks/` (riêng `draft_N3_EDA.ipynb` và `draft_Feature_Importance.ipynb` tự động nhận diện được cả khi chạy từ thư mục gốc). Khối kiểm tra Google Colab trong các notebook T24–T30 tự động bỏ qua khi chạy cục bộ trên máy cá nhân.
+> **Lưu ý về thư mục làm việc:** Các notebook tự tìm thư mục `03_SourceCode/` hoặc đọc `../../data/insurance.csv` khi chạy từ `03_SourceCode/notebooks/`. Riêng [03_SourceCode/modeling_common.py](03_SourceCode/modeling_common.py) chứa toàn bộ hàm `engineer_features` và `build_pipeline` để cả chuỗi notebook lẫn `joblib.load` dùng chung mà không bị lỗi `__main__`.
 
 ---
 
 ## Hướng dẫn sử dụng `predict.py` và kiểm thử
 
-Module [03_SourceCode/predict.py](03_SourceCode/predict.py) cung cấp cả **giao diện dòng lệnh (CLI)** và **hàm Python (`validate_input`, `predict`)** để dự đoán chi phí bảo hiểm cho dữ liệu khách hàng mới.
+Module [03_SourceCode/predict.py](03_SourceCode/predict.py) sẵn sàng chạy ngay với artifact chính thức [03_SourceCode/models/best_model.joblib](03_SourceCode/models/best_model.joblib) (đóng gói đầy đủ `feature_engineering` $\rightarrow$ `preprocessor` $\rightarrow$ `ElasticNet_tuned`).
 
-### 1. Quy ước đầu vào & yêu cầu file mô hình (`.joblib`)
+### 1. Quy ước đầu vào
 
-- **Đầu vào bắt buộc đúng 6 cột gốc:** `age`, `sex`, `bmi`, `children`, `smoker`, `region` (không có cột `charges`, không trùng tên cột, không thiếu giá trị):
-  - `age`, `children`: số nguyên không âm ($\ge 0$, không nhận boolean).
-  - `bmi`: số thực hữu hạn $> 0$.
-  - `sex`: `female` hoặc `male`; `smoker`: `yes` hoặc `no`; `region`: `northeast`, `northwest`, `southeast`, `southwest` *(tự động bỏ khoảng trắng đầu/cuối và chuyển chữ thường)*.
-- **Yêu cầu artifact mô hình:** vì repository hiện chưa đóng gói sẵn file `.joblib` chính thức, trước khi chạy CLI bạn cần lưu **toàn bộ `Pipeline` đã fit** (gồm tiền xử lý, tạo đặc trưng và estimator; nếu huấn luyện trên `log(charges)` phải bọc bằng `TransformedTargetRegressor`) qua `joblib.dump(fitted_pipeline, "03_SourceCode/models/best_model.joblib")`.
-  - Mọi hàm tùy chỉnh dùng trong `FunctionTransformer` phải nằm trong một module `.py` import được (không định nghĩa cục bộ trong `__main__`/notebook) để `joblib.load` hoạt động ở tiến trình mới.
-  - Chỉ nạp file `.joblib` từ nguồn đáng tin cậy.
+Đầu vào bắt buộc có **đúng 6 cột gốc** `age`, `sex`, `bmi`, `children`, `smoker`, `region` (không có cột `charges`, không trùng cột, không thiếu giá trị):
+- `age`, `children`: số nguyên không âm ($\ge 0$, không nhận boolean).
+- `bmi`: số thực hữu hạn $> 0$.
+- `sex`: `female` / `male`; `smoker`: `yes` / `no`; `region`: `northeast` / `northwest` / `southeast` / `southwest` *(tự bỏ khoảng trắng đầu/cuối và chuyển chữ thường)*.
 
 ### 2. Chạy dự đoán qua dòng lệnh (CLI)
 
-Chạy từ **thư mục gốc dự án** (thay `path/to/model.joblib` bằng đường dẫn file pipeline đã lưu):
+Chạy trực tiếp từ **thư mục gốc dự án**:
 
-**Dự đoán theo lô từ file CSV (dùng sẵn file mẫu [03_SourceCode/examples/new_customers.csv](03_SourceCode/examples/new_customers.csv)):**
+**Dự đoán hàng loạt từ file CSV mẫu ([03_SourceCode/examples/new_customers.csv](03_SourceCode/examples/new_customers.csv)):**
 ```bash
 python 03_SourceCode/predict.py \
-  --model path/to/model.joblib \
+  --model 03_SourceCode/models/best_model.joblib \
   --csv 03_SourceCode/examples/new_customers.csv
+```
+
+Kết quả thực tế đã kiểm chứng trên `stdout`:
+```json
+{"predicted_charges": [6536.00334433834, 41104.04950224469]}
 ```
 
 Lưu kết quả ra tệp JSON:
 ```bash
 python 03_SourceCode/predict.py \
-  --model path/to/model.joblib \
+  --model 03_SourceCode/models/best_model.joblib \
   --csv 03_SourceCode/examples/new_customers.csv > predictions.json
 ```
 
@@ -241,23 +247,18 @@ python 03_SourceCode/predict.py \
 - *Linux / macOS (Bash/Zsh):*
 ```bash
 python 03_SourceCode/predict.py \
-  --model path/to/model.joblib \
+  --model 03_SourceCode/models/best_model.joblib \
   --json '{"age":27,"sex":"female","bmi":23.4,"children":1,"smoker":"no","region":"northeast"}'
 ```
 
 - *Windows (PowerShell):*
 ```powershell
 python 03_SourceCode/predict.py `
-  --model path\to\model.joblib `
+  --model 03_SourceCode\models\best_model.joblib `
   --json '{\"age\":27,\"sex\":\"female\",\"bmi\":23.4,\"children\":1,\"smoker\":\"no\",\"region\":\"northeast\"}'
 ```
 
-**Định dạng đầu ra & mã lỗi:**
-- Thành công (`exit code = 0`): `stdout` trả JSON theo đúng thứ tự bản ghi đầu vào:
-  ```json
-  {"predicted_charges": [6785.56, 41147.13]}
-  ```
-- Đầu vào hoặc file mô hình không hợp lệ (`exit code = 1`): ghi thông báo `Lỗi: ...` ra `stderr`, `stdout` để trống.
+Nếu đầu vào hoặc file mô hình lỗi, chương trình ghi `Lỗi: ...` ra `stderr`, giữ trống `stdout` và trả exit code `1`. Chỉ nạp file `.joblib` từ nguồn đáng tin cậy.
 
 ### 3. Gọi trực tiếp từ mã Python
 
@@ -266,10 +267,11 @@ import sys
 from pathlib import Path
 import joblib
 
-sys.path.append(str(Path("03_SourceCode").resolve()))
+# Thêm 03_SourceCode vào sys.path để import predict và modeling_common (cho joblib.load)
+sys.path.insert(0, str(Path("03_SourceCode").resolve()))
 from predict import predict
 
-model = joblib.load("path/to/model.joblib")
+model = joblib.load("03_SourceCode/models/best_model.joblib")
 
 # Dự đoán 1 khách hàng (dict)
 customer = {
@@ -280,45 +282,44 @@ customer = {
     "smoker": "no",
     "region": "northeast",
 }
-single_charge = predict(customer, model)[0]
-print(f"Chi phí dự đoán: {single_charge:,.2f} USD")
+print(f"Chi phí dự đoán: {predict(customer, model)[0]:,.2f} USD")
 
-# Dự đoán hàng loạt từ CSV
-batch_charges = predict("03_SourceCode/examples/new_customers.csv", model)
-print("Dự đoán theo lô (USD):", batch_charges)
+# Dự đoán theo lô (CSV)
+print("Dự đoán theo lô (USD):", predict("03_SourceCode/examples/new_customers.csv", model))
 ```
 
 ### 4. Chạy bộ kiểm thử tự động (`test_predict.py`)
-
-Bạn có thể chạy ngay kiểm thử mà **không cần có sẵn file `.joblib` ngoài**, vì [03_SourceCode/test_predict.py](03_SourceCode/test_predict.py) tự huấn luyện một pipeline `GradientBoostingRegressor` thử nghiệm trong thư mục tạm, kiểm tra đầy đủ dự đoán dict/CSV/CLI, chuẩn hóa thứ tự cột & chữ hoa/thường, và các ca đầu vào/đầu ra lỗi:
 
 ```bash
 python -m unittest discover -s 03_SourceCode -p "test_predict.py" -v
 ```
 
-Kết quả mong đợi: `Ran 6 tests ... OK`. Xem thêm chi tiết kỹ thuật tại [03_SourceCode/README.md](03_SourceCode/README.md).
+Kết quả kiểm chứng: `Ran 6 tests ... OK` (kiểm tra dict, CSV, CLI, chuẩn hóa đầu vào, thứ tự cột và toàn bộ ca lỗi). Xem chi tiết kỹ thuật tại [03_SourceCode/README.md](03_SourceCode/README.md).
 
 ---
 
-## Quy trình thực nghiệm & Phát hiện chính
+## Tóm tắt kết quả thực nghiệm chính
 
-### Nguyên tắc phương pháp luận
-1. Loại 1 dòng trùng hoàn toàn trước khi chia dữ liệu (`1.338 → 1.337` dòng).
-2. Chia Train/Test 80/20 cố định (`random_state=42`: 1.069 Train / 268 Test); tuyệt đối **không** dùng tập Test cho bước fit tiền xử lý, chọn đặc trưng hay tinh chỉnh siêu tham số.
-3. Mọi bước tiền xử lý, tạo đặc trưng tương tác và đánh giá lựa chọn mô hình đều thực hiện trong `Pipeline` với **5-Fold CV** trên tập Train.
-4. So sánh trực tiếp target gốc (USD) và biến đổi `log(charges)` qua `TransformedTargetRegressor(func=np.log, inverse_func=np.exp)` trên cùng thước đo USD (RMSE, MAE, $R^2$).
+### Bảng so sánh các mô hình tiêu biểu (từ [t31_t32_model_comparison.csv](03_SourceCode/reports/t31_t32_model_comparison.csv))
 
-### Tóm tắt kết quả nổi bật từ các notebook thực nghiệm đã chạy
-*(Ghi chú: tổng hợp từ [draft_N3_EDA.ipynb](03_SourceCode/notebooks/draft_N3_EDA.ipynb) và [draft_Feature_Importance.ipynb](03_SourceCode/notebooks/draft_Feature_Importance.ipynb) trước khi chốt bản tổng hợp cuối cùng.)*
+Chia dữ liệu chuẩn hóa: **1.337 dòng sạch** $\rightarrow$ **1.069 Train / 268 Test** (`stratify=smoker`, `random_state=42`). Lựa chọn mô hình khóa hoàn toàn theo **CV RMSE trung bình thấp nhất (5-Fold CV trên Train)** trước khi đánh giá tập Test một lần duy nhất:
 
-- **Ba yếu tố chi phối `charges`:**
-  - `smoker` đứng **#1 tuyệt đối** trên mọi mô hình và thước đo (median gấp 4,7 lần; Permutation $\Delta\text{RMSE} \approx 10{,}0\text{–}10{,}4\text{k USD}$, chiếm ~64–66% tổng đóng góp).
-  - `bmi` yếu nếu đứng riêng (nhóm không hút thuốc $r = 0{,}08$; `LassoCV` ép hệ số chính về `0,0`), nhưng tạo bước nhảy ~20.000 USD tại ngưỡng $\text{BMI} \ge 30$ ở người hút thuốc ($r = 0{,}81$), giúp `bmi` đứng **#2 về $\Delta\text{RMSE}$** ($\approx 3{,}05\text{–}3{,}20\text{k USD}$).
-  - `age` tác động cộng tính lên 100% khách hàng (~248–305 USD/năm, hơi cong lên), đứng **#2 về $\Delta\text{MAE}$** ($\approx 2{,}59\text{–}3{,}08\text{k USD}$).
-  - `children` có tác động dương nhỏ (+530 đến +740 USD/con sau khi kiểm soát `smoker`/`age`); `sex` và `region` gần như không đóng góp ngoài mẫu (thí nghiệm Ablation 5-Fold CV xác nhận loại bỏ chúng không làm giảm hiệu năng).
-- **Hiệu quả của Feature Engineering & `log(charges)` trên 5-Fold Stratified CV (Train):**
-  - Thêm tương tác `smoker_bmi`, `obese_smoker`, `age_squared` giúp hồi quy tuyến tính giảm CV RMSE từ **6.155 USD** (`Linear Raw`) xuống **4.467–4.483 USD** (`LassoCV` / `RidgeCV` / `Linear FE`, $R^2 \approx 0{,}85$).
-  - Các mô hình Boosting kết hợp `log(charges)` (`HistGradientBoosting`, `GradientBoosting`) đạt **CV MAE thấp nhất (~2.119–2.187 USD)** và tự học được tương tác `smoker × bmi` ngay cả trên 4–6 biến gốc.
+| Mô hình | CV RMSE (USD) | CV MAE (USD) | CV $R^2$ | Test RMSE (USD) | Test MAE (USD) | Test $R^2$ | Chọn bởi CV |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | :---: |
+| **`ElasticNet_tuned`** | **4.598,35 ± 675,92** | 2.553,67 | **0,8499** | **3.378,88** | 2.014,25 | **0,9208** | **✓** |
+| `Ridge_tuned` | 4.601,70 ± 674,55 | 2.551,98 | 0,8496 | 3.382,05 | 2.013,79 | 0,9207 | |
+| `LinearRegression` (FE) | 4.618,98 ± 675,12 | 2.559,05 | 0,8484 | 3.392,74 | 2.014,73 | 0,9202 | |
+| `XGBoost_default` | 4.729,73 ± 694,96 | 2.686,13 | 0,8413 | 3.501,88 | 2.146,55 | 0,9149 | |
+| `HistGradientBoosting_log_randomized_search` | 4.767,00 ± 711,60 | **2.308,68** | 0,8390 | 3.299,15 | **1.598,33** | 0,9245 | |
+| `KNN_tuned` | 4.836,96 ± 657,76 | 2.752,71 | 0,8343 | 3.692,72 | 2.242,35 | 0,9054 | |
+| `RandomForest_tuned` | 4.845,94 ± 710,63 | 2.791,67 | 0,8322 | 3.650,35 | 2.227,46 | 0,9076 | |
+| `DecisionTree_tuned` | 5.184,38 ± 848,90 | 2.989,84 | 0,8063 | 4.034,77 | 2.517,13 | 0,8871 | |
+| `Dummy_mean` (Baseline) | 12.098,18 ± 1.238,04 | 9.155,46 | −0,0154 | 12.012,59 | 9.080,77 | −0,0010 | |
+
+### Phát hiện cốt lõi (Feature Importance & Error Analysis)
+- **Tương tác `smoker × bmi` là chìa khóa:** khi đưa đủ các đặc trưng kỹ nghệ từ EDA (`smoker_bmi`, `obese_smoker`, `age_squared`, `bmi_category`, `age_group`) vào `Pipeline`, nhóm tuyến tính điều chuẩn (`ElasticNet_tuned`, `Ridge_tuned`) đạt CV RMSE tốt nhất (~4.598 USD, giảm ~62% so với `Dummy_mean`), trong khi `HistGradientBoosting` dùng `log(charges)` đạt MAE thấp nhất (CV MAE 2.309 USD, Test MAE 1.598 USD).
+- **Xếp hạng đặc trưng ([draft_Feature_Importance.ipynb](03_SourceCode/notebooks/draft_Feature_Importance.ipynb)):** `smoker` đứng #1 tuyệt đối (~64–66% tổng $\Delta\text{RMSE}$); `bmi` đứng #2 theo $\Delta\text{RMSE}$ (do bước nhảy ~20.000 USD tại $\text{BMI} \ge 30$ ở người hút thuốc); `age` đứng #2 theo $\Delta\text{MAE}$ (tác động cộng tính lên 100% mẫu); `children` có tác động dương nhỏ; `sex` và `region` gần như bằng 0 ngoài mẫu.
+- **Phân tích lỗi ([draft_N3_T33_ErrorAnalysis.ipynb](03_SourceCode/notebooks/draft_N3_T33_ErrorAnalysis.ipynb)):** trên `ElasticNet_tuned`, nhóm *Hút thuốc + Béo phì* dự báo rất sát (RMSE = 1.714,57 USD), còn các ca sai số dương lớn nhất tập trung ở một ít ca *Không hút thuốc* nhưng chi phí thực tế đột biến (do bệnh nền/tai nạn không có trong 6 đặc trưng đầu vào).
 
 ---
 
@@ -326,18 +327,18 @@ Kết quả mong đợi: `Ran 6 tests ... OK`. Xem thêm chi tiết kỹ thuật
 
 | Vấn đề | Nguyên nhân thường gặp | Cách khắc phục |
 | --- | --- | --- |
-| `ModuleNotFoundError` khi chạy cell trong Jupyter | Jupyter đang chọn kernel Python hệ thống thay vì `.venv` | Chạy `python -m ipykernel install --user --name insurance-ml` trong `.venv` và chọn đúng kernel trong Jupyter |
-| `FileNotFoundError: insurance.csv` | Chạy notebook từ thư mục khác `03_SourceCode/notebooks/` | Mở Jupyter tại `03_SourceCode/notebooks` hoặc chạy `nbconvert` đúng đường dẫn như hướng dẫn |
-| Lỗi `InconsistentVersionWarning` hoặc lỗi nạp `.joblib` | Phiên bản `scikit-learn`/`numpy`/`joblib` khác lúc lưu mô hình | Tạo môi trường sạch và cài đúng `03_SourceCode/requirements.txt` |
-| Lỗi parse `--json` trên Windows PowerShell | PowerShell xử lý dấu ngoặc kép khác Bash | Escape dấu `"` thành `\"` như ví dụ PowerShell ở trên, hoặc dùng tùy chọn `--csv` |
-| Lỗi `AttributeError` khi nạp pipeline có `FunctionTransformer` | Hàm FE chỉ định nghĩa trong notebook (`__main__`) | Chuyển hàm FE sang file `.py` import được trước khi `joblib.dump` |
+| `ModuleNotFoundError: No module named 'modeling_common'` khi nạp `best_model.joblib` trong Python | Chưa thêm `03_SourceCode` vào `sys.path` | Chạy qua CLI `python 03_SourceCode/predict.py ...` hoặc thêm `sys.path.insert(0, "03_SourceCode")` trước khi `joblib.load` |
+| `ModuleNotFoundError` khi chạy cell trong Jupyter | Jupyter đang chọn kernel Python hệ thống thay vì `.venv` | Chạy `python -m ipykernel install --user --name insurance-ml` trong `.venv` và chọn đúng kernel |
+| `FileNotFoundError` khi chạy `02_Modeling_Evaluation.ipynb` | Thiếu tệp trung gian trong `models/stages/` hoặc `reports/` | Chạy tuần tự `T11_T15` $\rightarrow$ `T25` $\rightarrow$ `T31_T32` $\rightarrow$ `02_Modeling_Evaluation` |
+| Lỗi `InconsistentVersionWarning` khi nạp `.joblib` | Phiên bản `scikit-learn`/`joblib` khác môi trường huấn luyện | Cài đúng `03_SourceCode/requirements.txt` (`scikit-learn==1.9.1`, `joblib==1.6.0`) |
+| Lỗi parse `--json` trên Windows PowerShell | PowerShell xử lý dấu ngoặc kép khác Bash | Escape `"` thành `\"` theo ví dụ PowerShell ở trên, hoặc dùng tùy chọn `--csv` |
 
 ---
 
 ## Giới hạn & Trích dẫn dữ liệu
 
 ### Giới hạn
-Bộ dữ liệu có kích thước nhỏ (1.337 bản ghi sạch) và thiếu thông tin về thời điểm thu thập, bệnh nền, tiền sử điều trị hay tai nạn — vốn là nguyên nhân gây ra phần nhiễu không giải thích được ở nhóm không hút thuốc có chi phí cao. Kết quả từ bộ dữ liệu Mỹ này không tự động đại diện cho chi phí y tế hiện nay hay bối cảnh Việt Nam. Cần phân biệt `charges` (chi phí y tế được bảo hiểm ghi nhận) với phí bảo hiểm phải đóng, tiền tự chi trả hoặc khoản bồi thường.
+Bộ dữ liệu có kích thước nhỏ (1.337 bản ghi sạch) và thiếu thông tin về thời điểm thu thập, bệnh nền, tiền sử điều trị hay tai nạn — vốn là nguyên nhân gây ra phần nhiễu không giải thích được ở nhóm không hút thuốc có chi phí cao. Kết quả trên bộ dữ liệu Mỹ này không tự động đại diện cho chi phí y tế hiện nay hay bối cảnh Việt Nam. Cần phân biệt `charges` (chi phí y tế được bảo hiểm ghi nhận) với phí bảo hiểm phải đóng, tiền tự chi trả hoặc khoản bồi thường.
 
 ### Trích dẫn dữ liệu
 Khi trích dẫn trong báo cáo hoặc slide, vui lòng ghi rõ nguồn gốc, liên kết và ngày truy cập (xem chi tiết tại [data/README.md](data/README.md)):
