@@ -27,5 +27,5 @@
 ## Ghi chú
 - Thời gian và phương pháp thu thập dữ liệu chưa được xác minh đầy đủ.
 - Giấy phép sử dụng: xem mục License trên trang Kaggle ở trên.
-- Không chỉnh sửa file gốc. Notebook `01_EDA_Preprocessing.ipynb` dự kiến dùng để phân tích và xử lý dữ liệu; hiện chưa có nội dung.
+- Không chỉnh sửa file gốc. Hai notebook trong `../notebooks/` đọc file này; notebook 01 phân tích và tiền xử lý, notebook 02 huấn luyện và đánh giá. Dữ liệu gốc được giữ nguyên.
 

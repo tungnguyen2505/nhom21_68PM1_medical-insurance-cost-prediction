@@ -12,11 +12,11 @@
   "test_rmse_usd": 3378.8808270228087,
   "test_mae_usd": 2014.247274722592,
   "test_r2": 0.9208019557367204,
-  "source_data_sha256": "388eff679557d08ac19f463d025de5e0b4adc482537c8456d19934d78621fd47",
+  "source_data_sha256": "6e3894cf7d9210613f62c866684055decea694345cd4f244ecd7167041578c68",
   "environment": {
-    "python": "3.13.3",
-    "numpy": "2.2.5",
-    "pandas": "2.2.3",
+    "python": "3.14.10",
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
     "scikit_learn": "1.9.1",
     "joblib": "1.6.0"
   }

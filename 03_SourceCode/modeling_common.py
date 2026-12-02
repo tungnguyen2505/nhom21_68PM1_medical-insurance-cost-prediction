@@ -33,7 +33,6 @@ DEFAULT_SCORING = {
 def find_insurance_data():
     """Find the repository CSV in the supported source-code layouts."""
     candidates = [
-        SOURCE_ROOT.parent / "data" / "insurance.csv",
         SOURCE_ROOT / "data" / "insurance.csv",
     ]
     for candidate in candidates:

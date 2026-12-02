@@ -1,8 +1,0 @@
-{
-  "random_seed": 42,
-  "test_size": 0.2,
-  "n_splits": 5,
-  "dataset_rows": 1337,
-  "train_rows": 1069,
-  "holdout_rows": 268
-}

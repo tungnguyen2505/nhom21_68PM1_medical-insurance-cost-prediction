@@ -3,3 +3,8 @@ __pycache__/
 .ipynb_checkpoints/
 *.pyc
 .venv/
+
+# Local IDE settings
+.idea/
+# Recreated intermediate training artifacts
+03_SourceCode/models/stages/

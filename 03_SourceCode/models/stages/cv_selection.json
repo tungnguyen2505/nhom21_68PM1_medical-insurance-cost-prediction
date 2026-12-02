@@ -1,5 +1,0 @@
-{
-  "selected_model": "ElasticNet_tuned",
-  "random_seed": 42,
-  "n_splits": 5
-}

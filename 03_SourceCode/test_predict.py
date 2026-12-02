@@ -28,7 +28,7 @@ class PredictionTests(unittest.TestCase):
         cls.temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.temp.cleanup)
         cls.model_path = Path(cls.temp.name) / "demo.joblib"
-        data = pd.read_csv(HERE.parent / "data/insurance.csv").drop_duplicates()
+        data = pd.read_csv(HERE / "data/insurance.csv").drop_duplicates()
         train, _ = train_test_split(data, test_size=0.2, random_state=42,
                                     stratify=data.smoker)
         cls.model = make_pipeline(
