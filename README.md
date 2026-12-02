@@ -2,7 +2,7 @@
 
 **Medical Insurance Cost Prediction** là đề tài bài tập lớn môn Học máy, sử dụng bài toán hồi quy để dự đoán biến `charges` từ các đặc điểm nhân khẩu học và sức khỏe trong bộ dữ liệu Medical Cost Personal Datasets.
 
-> **Trạng thái:** Dự án đang trong giai đoạn chuẩn bị. Dữ liệu đã có trong repository; các notebook phân tích, huấn luyện và tệp dự đoán hiện chưa có nội dung. Chưa có mô hình đã huấn luyện hoặc kết quả đánh giá để báo cáo.
+> **Trạng thái:** Đã hoàn thành EDA, huấn luyện và tinh chỉnh mô hình, đánh giá trên tập test và demo Streamlit. Champion là **Random Forest · T28** với **RMSE test 4.311,08**, **MAE 2.467,26**, **R² 0,8989**, **MAPE 30,82%**. Video demo 3 phút và hướng dẫn chạy nằm trong [`03_SourceCode/`](03_SourceCode/).
 
 ## Mục tiêu nghiên cứu
 
@@ -10,7 +10,7 @@
 - Xây dựng và so sánh các mô hình hồi quy để dự đoán `charges`.
 - Đánh giá sai số trên dữ liệu chưa được dùng để huấn luyện và thảo luận về giới hạn của kết quả.
 
-Đây là định hướng thực hiện, không phải kết quả đã đạt được. Dự án phục vụ học tập, không dùng để đưa ra quyết định bảo hiểm hoặc y tế.
+Kết quả thực nghiệm, quy trình chống rò rỉ dữ liệu và giới hạn được trình bày trong notebook và mục Demo. Dự án phục vụ học tập, không dùng để đưa ra quyết định bảo hiểm hoặc y tế.
 
 ## Dữ liệu
 
@@ -32,22 +32,26 @@ Dữ liệu được tải từ [kho GitHub Machine Learning with R datasets](ht
 
 ```text
 .
-├── 01_Report/                  # Dự kiến lưu báo cáo
-├── 02_Slide/                   # Dự kiến lưu slide
+├── 01_Report/                  # Báo cáo
+├── 02_Slide/                   # Slide thuyết trình
 ├── 03_SourceCode/
 │   ├── notebooks/
-│   │   ├── 01_EDA_Preprocessing.ipynb
-│   │   └── 02_Modeling_Evaluation.ipynb
-│   ├── predict.py              # Chưa triển khai
+│   │   └── test.ipynb          # EDA + modeling + T40/T41 (đã thực thi)
+│   ├── app.py                  # Demo Streamlit
+│   ├── model_utils.py          # FE + Pipeline dùng chung
+│   ├── train_model.py          # Huấn luyện & lưu model
+│   ├── predict.py              # CLI dự đoán
+│   ├── models/                 # best_model.joblib + metadata
+│   ├── demo/                   # Video, storyboard, script, mã quay/dựng
 │   ├── requirements.txt
 │   └── README.md
-├── 04_Video_Demo/              # Dự kiến lưu video minh họa
+├── 04_Video_Demo/              # Bản video nộp kèm (nếu cần)
 └── data/
     ├── insurance.csv
     └── README.md
 ```
 
-Các thư mục rỗng có thể không xuất hiện trên GitHub vì Git chỉ theo dõi tệp.
+Video demo chính nằm trong `03_SourceCode/demo/` để đi kèm mã nguồn và có thể tái lập. Các thư mục rỗng có thể không xuất hiện trên GitHub vì Git chỉ theo dõi tệp.
 
 ## Cài đặt và sử dụng
 
@@ -65,11 +69,33 @@ python -m pip install -r 03_SourceCode/requirements.txt
 jupyter notebook
 ```
 
-Trên Windows PowerShell, thay lệnh kích hoạt bằng `.\.venv\Scripts\Activate.ps1`. Trong Jupyter, mở các notebook ở `03_SourceCode/notebooks/` theo thứ tự `01`, `02`. **Hiện cả hai notebook đều trống**, vì vậy chưa có phân tích hoặc quy trình huấn luyện để chạy. File `03_SourceCode/predict.py` cũng đang trống và chưa hỗ trợ dự đoán.
+Trên Windows PowerShell, thay lệnh kích hoạt bằng `.\.venv\Scripts\Activate.ps1`. Mở notebook [`03_SourceCode/notebooks/test.ipynb`](03_SourceCode/notebooks/test.ipynb) và chạy lần lượt từ trên xuống. Notebook dùng đường dẫn `../../data/insurance.csv`, nên kernel cần chạy với cwd là thư mục `notebooks/`.
 
-Các thư viện trong `requirements.txt` chưa được ghim phiên bản; môi trường cài đặt tại những thời điểm khác nhau có thể cho kết quả khác nhau. Khi thực nghiệm được triển khai, cần ghi lại phiên bản Python, thư viện và cấu hình chạy để có thể tái lập.
+Các thư viện đã được ghim phiên bản trong [`03_SourceCode/requirements.txt`](03_SourceCode/requirements.txt) (Python 3.15, scikit-learn 1.9.1, pandas 3.1.1, Streamlit 1.68.0). Khi kiểm thử trên môi trường sạch, nên tạo venv mới và chạy lại notebook (T42).
 
-## Phương pháp dự kiến
+## Demo & video
+
+Chạy giao diện dự đoán:
+
+```bash
+cd 03_SourceCode
+streamlit run app.py
+```
+
+![Demo dự đoán chi phí](03_SourceCode/demo/screenshots/03_prediction.png)
+
+- **Video demo 3 phút:** [`03_SourceCode/demo/demo_video.mp4`](03_SourceCode/demo/demo_video.mp4) — 2:59, 1280×720, thuyết minh tiếng Việt.
+- **Storyboard:** [`03_SourceCode/demo/storyboard.png`](03_SourceCode/demo/storyboard.png).
+- **Kịch bản & hướng dẫn tái lập:** [`03_SourceCode/README.md`](03_SourceCode/README.md).
+
+Dự đoán nhanh bằng CLI:
+
+```bash
+python 03_SourceCode/predict.py --age 45 --sex male --bmi 35 --children 2 --smoker yes --region southeast
+# Chi phí dự đoán: $43,468 · Sai số điển hình (RMSE test): ±$4,311
+```
+
+## Phương pháp
 
 1. Kiểm tra kiểu dữ liệu, giá trị thiếu, bản ghi trùng lặp và phân phối của các biến.
 2. Chia tập huấn luyện và kiểm thử trước khi học các bước tiền xử lý; thực hiện mã hóa biến phân loại trong pipeline để hạn chế rò rỉ dữ liệu.
@@ -77,7 +103,7 @@ Các thư viện trong `requirements.txt` chưa được ghim phiên bản; môi
 4. Đánh giá mô hình cuối cùng trên tập kiểm thử bằng MAE, RMSE và R²; trình bày cách chia dữ liệu, hạt giống ngẫu nhiên và kết quả thực nghiệm.
 5. Phân tích sai số và giới hạn của mô hình trước khi rút ra kết luận.
 
-Đây là kế hoạch đề xuất và có thể điều chỉnh khi thực hiện. Không dùng tập kiểm thử để lựa chọn mô hình hoặc điều chỉnh siêu tham số.
+Không dùng tập kiểm thử để lựa chọn mô hình hoặc điều chỉnh siêu tham số.
 
 ## Giới hạn
 

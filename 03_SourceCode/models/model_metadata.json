@@ -1,0 +1,135 @@
+{
+  "model_name": "Random Forest (T28 tuned)",
+  "algorithm": "RandomForestRegressor",
+  "params": {
+    "bootstrap": true,
+    "ccp_alpha": 0.0,
+    "criterion": "squared_error",
+    "max_depth": 20,
+    "max_features": 0.5,
+    "max_leaf_nodes": null,
+    "max_samples": 0.85,
+    "min_impurity_decrease": 0.0,
+    "min_samples_leaf": 8,
+    "min_samples_split": 10,
+    "min_weight_fraction_leaf": 0.0,
+    "monotonic_cst": null,
+    "n_estimators": 500,
+    "n_jobs": -1,
+    "oob_score": false,
+    "random_state": 42,
+    "warm_start": false
+  },
+  "trained_at_utc": "2026-12-02T10:54:55+00:00",
+  "training_rows": 1337,
+  "raw_features": [
+    "age",
+    "sex",
+    "bmi",
+    "children",
+    "smoker",
+    "region"
+  ],
+  "target": "charges (USD)",
+  "n_features_after_preprocessing": 16,
+  "features_after_preprocessing": [
+    "age",
+    "bmi",
+    "children",
+    "smoker_bmi",
+    "sex_male",
+    "smoker_yes",
+    "region_northwest",
+    "region_southeast",
+    "region_southwest",
+    "bmi_category_obese",
+    "bmi_category_overweight",
+    "bmi_category_underweight",
+    "age_group_26-35",
+    "age_group_36-45",
+    "age_group_46-55",
+    "age_group_56+"
+  ],
+  "validation": {
+    "cv_rmse": 4590.31,
+    "cv_mae": 2611.75,
+    "cv_r2": 0.8431,
+    "test_rmse": 4311.08,
+    "test_mae": 2467.26,
+    "test_r2": 0.8989,
+    "test_mape_pct": 30.82,
+    "note": "Chỉ số holdout 20% lấy từ notebook T28. Mô hình triển khai được huấn luyện lại trên 100% dữ liệu đã làm sạch."
+  },
+  "feature_importance": [
+    {
+      "feature": "smoker_bmi",
+      "importance": 0.545015
+    },
+    {
+      "feature": "smoker_yes",
+      "importance": 0.268494
+    },
+    {
+      "feature": "age",
+      "importance": 0.086941
+    },
+    {
+      "feature": "bmi",
+      "importance": 0.038618
+    },
+    {
+      "feature": "age_group_56+",
+      "importance": 0.017376
+    },
+    {
+      "feature": "bmi_category_obese",
+      "importance": 0.015063
+    },
+    {
+      "feature": "children",
+      "importance": 0.010056
+    },
+    {
+      "feature": "age_group_46-55",
+      "importance": 0.006668
+    },
+    {
+      "feature": "bmi_category_overweight",
+      "importance": 0.002443
+    },
+    {
+      "feature": "age_group_26-35",
+      "importance": 0.002014
+    },
+    {
+      "feature": "age_group_36-45",
+      "importance": 0.00188
+    },
+    {
+      "feature": "sex_male",
+      "importance": 0.001854
+    },
+    {
+      "feature": "region_southeast",
+      "importance": 0.001356
+    },
+    {
+      "feature": "region_southwest",
+      "importance": 0.00131
+    },
+    {
+      "feature": "region_northwest",
+      "importance": 0.000911
+    },
+    {
+      "feature": "bmi_category_underweight",
+      "importance": 1e-06
+    }
+  ],
+  "target_stats": {
+    "mean": 13279.121486655948,
+    "median": 9386.1613,
+    "min": 1121.8739,
+    "max": 63770.42801
+  }
+}
