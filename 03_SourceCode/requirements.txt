@@ -5,7 +5,8 @@
 # Xử lý dữ liệu & tính toán khoa học
 numpy==2.5.4
 pandas==3.1.1
-scipy==1.18.1
+scipy==1.18.1; sys_platform != "win32"
+scipy==1.16.3; sys_platform == "win32"
 
 # Học máy & tuần tự hóa mô hình
 scikit-learn==1.9.1

@@ -1,5 +1,25 @@
 # Hướng dẫn chạy mã nguồn
 
+## Môi trường Windows
+
+Môi trường tại gốc dự án: `.venv` (Python 3.12.10). Thư mục `03_SourceCode/venv` cũ là môi trường Linux, không dùng để chạy trên Windows.
+
+- Nhấp đúp `run_demo.cmd` tại gốc dự án để mở Streamlit.
+- Nhấp đúp `run_notebooks.cmd` để mở JupyterLab, chọn kernel **Python Insurance ML (.venv)**.
+- Trong IDE, chọn interpreter `.venv\Scripts\python.exe`.
+
+Cài lại từ PowerShell tại gốc dự án (máy đã có `uv`):
+
+```powershell
+uv venv --python 3.12 .venv
+uv pip install --python .venv/Scripts/python.exe -r 03_SourceCode/requirements.txt
+.venv/Scripts/python.exe -m ipykernel install --user --name insurance-ml --display-name "Python Insurance ML (.venv)"
+```
+
+Requirements dùng SciPy 1.16.3 trên Windows vì bản 1.18.1 bị treo khi nạp thư viện trong lần kiểm tra trên máy này. Các file chạy nhanh giới hạn số luồng BLAS/OpenMP và bật UTF-8 cho đầu ra tiếng Việt.
+
+Đã xác nhận trên môi trường này (03/12/2026): 6/6 test dự đoán đạt, CLI nạp được `best_model.joblib`, Streamlit AppTest mở giao diện và bấm dự đoán thành công, các thư viện notebook nạp được và `uv pip check` không báo xung đột. Chưa chạy lại toàn bộ hai notebook trong lần cài môi trường này.
+
 ## Luồng chính
 
 Chỉ cần hai notebook trong `notebooks/`: **01 → 02**. Notebook 02 hợp nhất toàn bộ các bước trước đây nằm trong T11–T15, T25, T31–T32, T33, T34 và T36–T37. Các bản nháp cũ đã được dọn gọn (vẫn lưu trong lịch sử Git).
