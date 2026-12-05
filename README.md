@@ -1,100 +1,95 @@
 # Dự đoán chi phí bảo hiểm y tế cá nhân
 
-Bài tập lớn Học máy — Medical Insurance Cost Prediction. Dự đoán `charges` (USD) từ `age`, `sex`, `bmi`, `children`, `smoker`, `region`.
+Đồ án Học máy *Medical Insurance Cost Prediction* ước tính chi phí y tế cá nhân do bảo hiểm ghi nhận (`charges`, USD) từ sáu thông tin trong hồ sơ. Dự án gồm một thí nghiệm so sánh các mô hình hồi quy và một ứng dụng Streamlit cho phép thay đổi hồ sơ để xem dự đoán thay đổi bao nhiêu.
 
-## Cấu trúc theo đề bài
+| Mục đích | Mô hình | Cách sử dụng |
+|---|---|---|
+| Dự đoán cho hồ sơ mới bằng mô hình được chọn qua đánh giá chéo | ElasticNet đã tinh chỉnh (`best_model.joblib`) | [CLI nhận CSV hoặc JSON](03_SourceCode/predict.py) |
+| Khám phá từng hồ sơ và so sánh các kịch bản trên giao diện | Random Forest T28 (`demo_random_forest.joblib`) | [Ứng dụng Streamlit](03_SourceCode/app.py) · [Video demo](03_SourceCode/demo/demo_video.mp4) |
 
-```text
-Nhom1_68PM1_Medical_Insurance_Cost_Prediction/
-├── 01_Report/                    # Báo cáo PDF 15–25 trang (chưa có)
-├── 02_Slide/                     # Slide PDF 12–15 trang (chưa có)
-├── 03_SourceCode/
-│   ├── data/                     # Dữ liệu nguồn và mô tả xuất xứ
-│   ├── notebooks/
-│   │   ├── 01_EDA_Preprocessing.ipynb
-│   │   └── 02_Modeling_Evaluation.ipynb
-│   ├── models/
-│   │   └── best_model.joblib      # Pipeline hoàn chỉnh dùng để dự đoán
-│   ├── figures/
-│   │   ├── eda_preprocessing/    # 11 hình chính thức từ notebook 01
-│   │   └── modeling/             # 4 hình chính thức từ notebook 02
-│   ├── reports/                  # CSV/JSON kết quả, không phải báo cáo PDF
-│   ├── examples/new_customers.csv
-│   ├── modeling_common.py        # Feature engineering và pipeline dùng chung
-│   ├── predict.py
-│   ├── test_predict.py
-│   ├── requirements.txt
-│   └── README.md
-└── 04_Video_Demo/                # Video dự phòng khoảng 3 phút (khuyến khích)
+## Chạy demo
+
+Dữ liệu và cả hai mô hình đã huấn luyện đều có sẵn trong kho. Chạy các lệnh sau từ thư mục gốc của dự án.
+
+**Windows** — mở Command Prompt (CMD) với Python 3.12 đã cài đặt.
+
+```bat
+py -3.12 -m venv .venv
+.venv\Scripts\activate.bat
+python -m pip install -r 03_SourceCode\requirements.txt
+run_demo.cmd
 ```
 
-Tên hai notebook chính và vị trí `03_SourceCode/data/` khớp cấu trúc đề bài. Các notebook nháp/bản T cũ đã được dọn khỏi thư mục làm việc (vẫn lưu trong lịch sử Git nếu cần đối chiếu).
-
-## Chạy nhanh
-
-Tại thư mục gốc dự án, kích hoạt môi trường có các thư viện trong [requirements.txt](03_SourceCode/requirements.txt). Môi trường hiện có trên máy này là `03_SourceCode/venv/`; không đưa môi trường ảo vào gói nộp.
+**Linux / macOS** — môi trường ghi nhận kết quả thực nghiệm dùng Python 3.14.10.
 
 ```bash
-# Tạo môi trường nếu chưa có (Linux/macOS)
-python3 -m venv .venv
+python3.14 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r 03_SourceCode/requirements.txt
-python -m ipykernel install --user --name insurance-ml --display-name "Python Insurance ML"
-jupyter lab 03_SourceCode/notebooks
-```
-
-Chọn kernel vừa tạo, chạy **Restart Kernel and Run All Cells** cho:
-
-1. [01_EDA_Preprocessing.ipynb](03_SourceCode/notebooks/01_EDA_Preprocessing.ipynb): phân phối, tương quan, dòng trùng, ngoại lai và tiền xử lý.
-2. [02_Modeling_Evaluation.ipynb](03_SourceCode/notebooks/02_Modeling_Evaluation.ipynb): baseline, đa mô hình, CV/tuning, curves, đánh giá test, xuất mô hình, phân tích lỗi và feature importance.
-
-Mỗi notebook tự đọc dữ liệu nguồn. Notebook 02 không cần biến từ notebook 01, không cần chạy các bản T và không cần file trung gian có sẵn. Có thể chạy từ gốc dự án hoặc thư mục con; giữ nguyên cấu trúc `03_SourceCode` khi sao chép.
-
-```bash
-python 03_SourceCode/predict.py \
-  --model 03_SourceCode/models/best_model.joblib \
-  --csv 03_SourceCode/examples/new_customers.csv
-
-python -m unittest discover -s 03_SourceCode -p 'test_predict.py' -v
-```
-
-Xem [hướng dẫn mã nguồn](03_SourceCode/README.md) để biết đầu vào, đầu ra, chạy tự động và các artifact.
-
-## Đối chiếu rubric
-
-| Yêu cầu | Nơi kiểm tra |
-|---|---|
-| EDA, missing, outlier, encoding, scaling — 20% | Notebook 01; `modeling_common.py` |
-| Pipeline và ít nhất 3 dòng thuật toán — 25% | Notebook 02: tuyến tính, k-NN, cây, Random Forest/Boosting; có Dummy baseline |
-| CV và tuning — 20% | Notebook 02: KFold, GridSearchCV, RandomizedSearchCV, learning/validation curves |
-| Báo cáo và mã nguồn — 15% | Hai notebook, README, requirements, predict.py và best_model.joblib; **PDF báo cáo còn thiếu** |
-| Thuyết trình, demo, vấn đáp — 20% | CLI dự đoán đã có; **slide PDF chưa có**, video khuyến khích |
-
-Quy cách báo cáo và slide được ghi trong [01_Report/README.md](01_Report/README.md) và [02_Slide/README.md](02_Slide/README.md). Việc có đủ cấu trúc thư mục không đồng nghĩa đã hoàn thành toàn bộ rubric.
-
-## Dữ liệu và giới hạn
-
-[Dữ liệu nguồn](03_SourceCode/data/README.md) có 1.338 dòng; loại một bản trùng hoàn toàn còn 1.337. Phép chia chính thức dùng 80/20, seed 42, stratify theo smoker (1.069 train / 268 test). Pipeline fit imputer/scaler/encoder chỉ trên train của từng fold. Mô hình được chọn theo CV RMSE, không theo điểm test.
-
-EDA đã quan sát toàn bộ dữ liệu nên test không phải tập hoàn toàn chưa từng được khảo sát. Thí nghiệm outlier lịch sử trong phần 5 notebook 01 dùng phép chia khác và chỉ dùng đối chiếu chiến lược; không dùng điểm đó để xếp hạng mô hình chính thức. Điểm CV khi tìm siêu tham số là điểm lựa chọn, không phải nested CV độc lập. Các kết quả phản ánh dữ liệu hiện có, không chứng minh quan hệ nhân quả hoặc tự động khái quát sang Việt Nam.
-
-## Chuẩn bị gói nộp
-
-Giữ bốn thư mục theo đề. Khi đóng gói, loại `.git/`, `.idea/`, `03_SourceCode/venv/`, `__pycache__/`, `.ipynb_checkpoints/` và thư mục tạm `03_SourceCode/models/stages/` (nếu sinh lại khi chạy lại notebook 02); giữ `best_model.joblib`, dữ liệu, module Python, hai notebook chính và `requirements.txt`.
-
-
-## Demo Streamlit T40–T41
-
-Chạy từ thư mục gốc:
-
-```bash
 python -m streamlit run 03_SourceCode/app.py
-python 03_SourceCode/demo_predict.py --age 45 --bmi 35 --smoker yes --json
 ```
 
-Giao diện có nhập hồ sơ, hồ sơ mẫu, dự đoán, so sánh thay đổi đầu vào và thông tin mô hình.
-Demo dùng `03_SourceCode/models/demo_random_forest.joblib` (bundle Random Forest T28 từ nhánh `tran-tung`), đi kèm `model_metadata.json`. `train_model.py` chỉ ghi lại artifact demo này.
-Pipeline chính của notebook 02 vẫn là `models/best_model.joblib`, dùng với CLI `predict.py --model ... --csv ...` hoặc `--json ...`.
-Hai mô hình có quy trình huấn luyện khác nhau; số liệu T28 trên giao diện/video là kết quả lịch sử, không phải kết quả notebook 02 hiện tại. Notebook T28 tham chiếu nằm trong lịch sử commit `c1056cb`, đường dẫn `03_SourceCode/notebooks/test.ipynb`.
+Mở địa chỉ Streamlit hiển thị trong terminal, chọn hồ sơ mẫu rồi nhấn **Dự đoán chi phí**. Phần *Phân tích nhanh* giữ các thông tin khác cố định và lần lượt thay đổi tình trạng hút thuốc, BMI hoặc tuổi. Các chỉ số trên giao diện thuộc thí nghiệm Random Forest T28. [Thông số mô hình demo](03_SourceCode/models/model_metadata.json)
 
-Video có sẵn: `03_SourceCode/demo/demo_video.mp4`; kịch bản và công cụ dựng video nằm cạnh video, các thư viện bổ sung trong `03_SourceCode/demo/requirements.txt`.
+![Giao diện Streamlit so sánh chi phí dự đoán khi thay đổi từng đặc điểm của một hồ sơ](03_SourceCode/demo/screenshots/04_whatif.png)
+
+## Dự đoán từ tệp CSV
+
+Trong terminal đã kích hoạt `.venv`, chạy lệnh sau để dự đoán cho hai hồ sơ mẫu bằng ElasticNet.
+
+```sh
+python 03_SourceCode/predict.py --model 03_SourceCode/models/best_model.joblib --csv 03_SourceCode/examples/new_customers.csv
+```
+
+Để dùng dữ liệu riêng, thay đường dẫn sau `--csv` bằng tệp có đúng sáu cột dưới đây. Mỗi dòng là một hồ sơ và cần có đủ sáu giá trị. [Tệp CSV mẫu](03_SourceCode/examples/new_customers.csv)
+
+| Cột | Giá trị đầu vào |
+|---|---|
+| `age` | Tuổi, số nguyên không âm |
+| `sex` | `female`, `male` |
+| `bmi` | Chỉ số khối cơ thể (kg/m²), số dương hữu hạn |
+| `children` | Số con hoặc người phụ thuộc được bảo hiểm, số nguyên không âm |
+| `smoker` | Tình trạng hút thuốc, `yes` hoặc `no` |
+| `region` | Khu vực tại Hoa Kỳ, gồm `northeast`, `northwest`, `southeast`, `southwest` |
+
+CLI trả về JSON với trường `predicted_charges` chứa một giá trị USD cho mỗi dòng, theo thứ tự trong tệp. Với một hồ sơ đơn lẻ, dùng `--json` và truyền một đối tượng có cùng sáu trường. [Ví dụ JSON và hướng dẫn kỹ thuật](03_SourceCode/README.md)
+
+## Dữ liệu và kết quả thực nghiệm
+
+Bộ dữ liệu gồm 1.338 hồ sơ tại Hoa Kỳ. Sau khi loại một dòng trùng hoàn toàn, nhóm chia 1.337 hồ sơ thành **1.069 mẫu huấn luyện** và **268 mẫu kiểm tra**, phân tầng theo `smoker` với seed 42. Các bước tiền xử lý được khớp trên phần huấn luyện của từng lượt đánh giá chéo. [Nguồn và mô tả dữ liệu](03_SourceCode/data/README.md) · [Mã tiền xử lý](03_SourceCode/modeling_common.py)
+
+Notebook chọn **ElasticNet** vì mô hình đạt RMSE trung bình thấp nhất qua 5 lượt đánh giá chéo trên tập huấn luyện. Bảng dưới trích kết quả của mô hình được chọn và mô hình cơ sở luôn dự đoán chi phí trung bình của tập huấn luyện.
+
+| Mô hình | RMSE trung bình khi đánh giá chéo (USD) | RMSE trên tập kiểm tra (USD) | MAE trên tập kiểm tra (USD) | R² trên tập kiểm tra |
+|---|---:|---:|---:|---:|
+| Dự đoán bằng trung bình (`Dummy_mean`) | 12.098,18 | 12.012,59 | 9.080,77 | −0,0010 |
+| **ElasticNet đã tinh chỉnh** | **4.598,35** | **3.378,88** | **2.014,25** | **0,9208** |
+
+Trên 268 hồ sơ kiểm tra, dự đoán của ElasticNet lệch trung bình **2.014,25 USD** theo trị tuyệt đối. Bước khám phá dữ liệu đã khảo sát toàn bộ tập trước khi đánh giá. Khả năng áp dụng cho hồ sơ tại Việt Nam cần được kiểm chứng bằng dữ liệu địa phương. [Bảng so sánh đầy đủ](03_SourceCode/reports/t31_t32_model_comparison.csv) · [Cấu hình và kết quả tái lập](03_SourceCode/reports/t36_reproducibility.json)
+
+## Chạy lại thí nghiệm và kiểm thử
+
+Từ thư mục gốc, dùng môi trường `.venv` đã kích hoạt để mở JupyterLab. Trên Windows, có thể mở bằng `run_notebooks.cmd`.
+
+```sh
+python -m jupyterlab 03_SourceCode/notebooks
+```
+
+Chọn kernel của môi trường vừa cài và dùng **Restart Kernel and Run All Cells** trong notebook cần chạy. Cả hai notebook đều đọc trực tiếp `data/insurance.csv` trong thư mục mã nguồn.
+
+1. [01 · Khám phá và tiền xử lý](03_SourceCode/notebooks/01_EDA_Preprocessing.ipynb) khảo sát phân phối chi phí, ngoại lai và mối liên hệ giữa các biến. Biểu đồ được lưu trong [figures/eda_preprocessing](03_SourceCode/figures/eda_preprocessing/).
+2. [02 · Huấn luyện và đánh giá](03_SourceCode/notebooks/02_Modeling_Evaluation.ipynb) so sánh các mô hình, tinh chỉnh siêu tham số và phân tích sai số. Chạy toàn bộ notebook sẽ tạo lại `models/best_model.joblib`, [các bảng kết quả](03_SourceCode/reports/) và [biểu đồ đánh giá](03_SourceCode/figures/modeling/).
+
+Chạy bộ kiểm thử đầu vào, đầu ra và giao diện dòng lệnh của `predict.py` bằng lệnh sau.
+
+```sh
+python -m unittest discover -s 03_SourceCode -p "test_predict.py" -v
+```
+
+## Tài liệu đi kèm
+
+| Tài liệu | Nội dung hiện có |
+|---|---|
+| [Báo cáo kỹ thuật](01_Report/) | Năm chương định dạng Word, từ giới thiệu bài toán đến kết luận và hướng phát triển |
+| [Slide thuyết trình](02_Slide/) | Bản PowerPoint *Báo cáo Tiến độ 01 – Medical Insurance Cost Prediction* |
+| [Video minh họa](03_SourceCode/demo/demo_video.mp4) | Bản ghi ứng dụng Streamlit dùng Random Forest, kèm [kịch bản demo](03_SourceCode/demo/demo_script.md) |
