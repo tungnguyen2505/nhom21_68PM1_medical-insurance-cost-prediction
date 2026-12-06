@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 BASE_DIR = Path(__file__).resolve().parent
 SLIDE_DIR = BASE_DIR / "slides"
-DATA_PATH = BASE_DIR.parents[1] / "data" / "insurance.csv"
+DATA_PATH = BASE_DIR.parent / "data" / "insurance.csv"
 
 W, H = 1280, 720
 TEAL = "#0f766e"

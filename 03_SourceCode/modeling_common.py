@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
-from sklearn.model_selection import cross_validate
+from sklearn.model_selection import cross_validate, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, OrdinalEncoder, StandardScaler
 
@@ -50,6 +50,17 @@ def load_clean_data(data_path):
     if len(data) != 1337:
         raise ValueError(f"Expected 1,337 rows after deduplication; found {len(data)}.")
     return data
+
+
+def split_insurance_data(clean_data):
+    """Split deduplicated rows once by the project protocol, retaining row IDs."""
+    return train_test_split(
+        clean_data.drop(columns="charges"),
+        clean_data["charges"],
+        test_size=TEST_SIZE,
+        random_state=RANDOM_SEED,
+        stratify=clean_data["smoker"],
+    )
 
 
 def engineer_features(data, enabled_features=ENGINEERED_FEATURES):

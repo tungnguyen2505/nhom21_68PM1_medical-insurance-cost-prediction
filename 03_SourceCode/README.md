@@ -1,119 +1,110 @@
-# Hướng dẫn chạy mã nguồn
+# Hướng dẫn chạy mã nguồn dự đoán chi phí bảo hiểm
 
-## Môi trường Windows
+Dự án ước tính `charges` (USD) từ sáu thông tin của một hồ sơ bảo hiểm. Kho mã nguồn có sẵn dữ liệu và hai mô hình đã huấn luyện.
 
-Môi trường tại gốc dự án: `.venv` (Python 3.12.10). Thư mục `03_SourceCode/venv` cũ là môi trường Linux, không dùng để chạy trên Windows.
+| Mục đích | Mô hình có sẵn | Cách chạy |
+|---|---|---|
+| Dự đoán cho một hồ sơ JSON hoặc nhiều hồ sơ trong CSV | `models/best_model.joblib`, pipeline ElasticNet do notebook 02 chọn | [predict.py](predict.py) |
+| Nhập hồ sơ, xem dự đoán và so sánh các kịch bản | `models/demo_random_forest.joblib`, Random Forest T28 | [Ứng dụng Streamlit](app.py) hoặc [CLI demo](demo_predict.py) |
 
-- Nhấp đúp `run_demo.cmd` tại gốc dự án để mở Streamlit.
-- Nhấp đúp `run_notebooks.cmd` để mở JupyterLab, chọn kernel **Python Insurance ML (.venv)**.
-- Trong IDE, chọn interpreter `.venv\Scripts\python.exe`.
+## Cài đặt môi trường
 
-Cài lại từ PowerShell tại gốc dự án (máy đã có `uv`):
+Chạy tất cả lệnh bên dưới từ **thư mục gốc của dự án**, nơi có `03_SourceCode/` và `run_demo.cmd`. Tệp [requirements.txt](requirements.txt) ghim phiên bản thư viện và tự chọn bản SciPy theo hệ điều hành.
 
-```powershell
-uv venv --python 3.12 .venv
-uv pip install --python .venv/Scripts/python.exe -r 03_SourceCode/requirements.txt
-.venv/Scripts/python.exe -m ipykernel install --user --name insurance-ml --display-name "Python Insurance ML (.venv)"
+**Windows** — lần chạy kiểm chứng dùng Python 3.13.2. Mở Command Prompt (CMD) và chạy các lệnh sau.
+
+```bat
+py -3.13 -m venv .venv
+.venv\Scripts\activate.bat
+python -X utf8 -m pip install -r 03_SourceCode\requirements.txt
 ```
 
-Requirements dùng SciPy 1.16.3 trên Windows vì bản 1.18.1 bị treo khi nạp thư viện trong lần kiểm tra trên máy này. Các file chạy nhanh giới hạn số luồng BLAS/OpenMP và bật UTF-8 cho đầu ra tiếng Việt.
-
-Đã xác nhận trên môi trường này (03/12/2026): 6/6 test dự đoán đạt, CLI nạp được `best_model.joblib`, Streamlit AppTest mở giao diện và bấm dự đoán thành công, các thư viện notebook nạp được và `uv pip check` không báo xung đột. Chưa chạy lại toàn bộ hai notebook trong lần cài môi trường này.
-
-## Luồng chính
-
-Chỉ cần hai notebook trong `notebooks/`: **01 → 02**. Notebook 02 hợp nhất toàn bộ các bước trước đây nằm trong T11–T15, T25, T31–T32, T33, T34 và T36–T37. Các bản nháp cũ đã được dọn gọn (vẫn lưu trong lịch sử Git).
-
-| Thành phần | Vai trò |
-|---|---|
-| `data/insurance.csv` | Dữ liệu gốc duy nhất, không chỉnh sửa khi chạy |
-| `modeling_common.py` | Cấu hình seed/CV, đọc dữ liệu, tạo đặc trưng, Pipeline/ColumnTransformer |
-| `notebooks/01_EDA_Preprocessing.ipynb` | EDA và minh họa pipeline tiền xử lý chung |
-| `notebooks/02_Modeling_Evaluation.ipynb` | Huấn luyện đến đánh giá, đóng gói và phân tích kết quả |
-| `models/best_model.joblib` | Pipeline nhận sáu cột gốc, trả chi phí USD |
-| `reports/` | Kết quả CV/tuning/test, tái lập và phân tích lỗi/importance |
-| `figures/eda_preprocessing/`, `figures/modeling/` | Hình chính thức cho báo cáo |
-| `examples/new_customers.csv` | Hai bản ghi để demo |
-| `test_predict.py` | Kiểm thử API/CLI bằng pipeline tạm |
-
-Các artifact cũ có tiền tố `t15`, `t25`, `t31_t32`, `t36` được giữ tên để đối chiếu nhiệm vụ và tránh phá liên kết. Đây là **tên kết quả**, không phải các notebook cần chạy thêm.
-
-## Môi trường và thực thi
-
-Từ gốc dự án, kích hoạt môi trường Python, cài `python -m pip install -r 03_SourceCode/requirements.txt`, rồi đăng ký kernel bằng `python -m ipykernel install --user --name insurance-ml --display-name "Python Insurance ML"`. Yêu cầu phiên bản cụ thể nằm trong [requirements.txt](requirements.txt).
+**Linux / macOS** — lần chạy trước trên Linux dùng Python 3.14.10.
 
 ```bash
-jupyter lab 03_SourceCode/notebooks
+python3.14 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r 03_SourceCode/requirements.txt
 ```
 
-Chọn kernel `Python Insurance ML`, chạy Restart Kernel and Run All Cells. Để chạy tự động từ gốc dự án:
+## Chạy demo Random Forest
 
-```bash
-jupyter nbconvert --to notebook --execute --inplace \
-  --ExecutePreprocessor.kernel_name=insurance-ml \
-  --ExecutePreprocessor.timeout=1800 \
-  03_SourceCode/notebooks/01_EDA_Preprocessing.ipynb
+Trên Windows, sau khi cài môi trường, nhấp đúp [run_demo.cmd](../run_demo.cmd). Trên mọi nền tảng, có thể mở ứng dụng từ terminal đã kích hoạt `.venv` bằng lệnh sau.
 
-jupyter nbconvert --to notebook --execute --inplace \
-  --ExecutePreprocessor.kernel_name=insurance-ml \
-  --ExecutePreprocessor.timeout=1800 \
-  03_SourceCode/notebooks/02_Modeling_Evaluation.ipynb
-```
-
-Thời gian chạy phụ thuộc máy; notebook 02 thực hiện nhiều lượt CV. Với máy nhiều lõi, có thể đặt `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1` trước lệnh chạy để tránh quá nhiều luồng BLAS/OpenMP cho dữ liệu nhỏ.
-
-Notebook 02 tự tạo mọi artifact cần dùng; không yêu cầu tải mô hình trung gian từ bản nháp. Sau khi chạy, dùng bảng `reports/t31_t32_model_comparison.csv` và metadata `reports/t36_reproducibility.json` làm nguồn số liệu chính thức, thay vì trộn kết quả từ các bản thử nghiệm khác phép chia.
-
-## Dự đoán dữ liệu mới
-
-Chạy từ gốc dự án:
-
-```bash
-python 03_SourceCode/predict.py \
-  --model 03_SourceCode/models/best_model.joblib \
-  --csv 03_SourceCode/examples/new_customers.csv
-
-python 03_SourceCode/predict.py \
-  --model 03_SourceCode/models/best_model.joblib \
-  --json '{"age":27,"sex":"female","bmi":23.4,"children":1,"smoker":"no","region":"northeast"}'
-```
-
-Đầu vào phải chứa đúng sáu cột `age,sex,bmi,children,smoker,region`, không có `charges` hoặc giá trị thiếu. `age` và `children` là số nguyên không âm; BMI là số hữu hạn dương; `sex` nhận female/male, `smoker` nhận yes/no, `region` nhận northeast/northwest/southeast/southwest. Chuỗi phân loại được bỏ khoảng trắng và chuyển chữ thường. Hàm không tự huấn luyện mô hình hoặc tự điền giá trị thiếu của yêu cầu CLI.
-
-Đầu ra là JSON `{"predicted_charges": [...]}` theo thứ tự đầu vào; lỗi trả mã thoát 1 và thông báo trên stderr. Dùng cùng phiên bản thư viện khi lưu/nạp joblib và chỉ nạp artifact tin cậy. Giữ `modeling_common.py` cạnh `predict.py` để giải tuần tự hóa các hàm tạo đặc trưng.
-
-## Kiểm thử
-
-```bash
-python -m unittest discover -s 03_SourceCode -p 'test_predict.py' -v
-```
-
-Sáu test kiểm tra dict/CSV/CLI, chuẩn hóa đầu vào và các ca lỗi. Test dùng pipeline tạm, không thay thế đánh giá chất lượng mô hình. Kiểm tra tái lập toàn luồng bằng cách chạy hai notebook trong bản sao chỉ có dữ liệu nguồn, mã Python và notebook, chưa có `models/`, `reports/` hoặc `figures/`.
-
-## Kiểm chứng cấu trúc mới (03/12/2026)
-
-- Chạy cả hai notebook bằng kernel mới trong bản sao chỉ có dữ liệu nguồn, notebook và mã Python; không dùng artifact có sẵn.
-- Notebook 01: 18 cell code; notebook 02: 17 cell code. Không có cell lỗi ở lần kiểm chứng.
-- Bộ kiểm thử `test_predict.py`: 6/6 test đạt; CLI nạp được `best_model.joblib` và dự đoán hai khách hàng mẫu ở tiến trình riêng.
-- File CSV gốc giữ nguyên nội dung sau khi chuyển thư mục. Các notebook nháp, hình cũ và artifact trung gian (`models/stages/`) đã được dọn gọn khỏi thư mục làm việc (lịch sử đầy đủ vẫn được lưu trên Git).
-
-
-## Demo Streamlit T40–T41
-
-Chạy từ thư mục gốc:
-
-```bash
+```sh
 python -m streamlit run 03_SourceCode/app.py
+```
+
+Mở địa chỉ Streamlit hiển thị trong terminal, chọn hồ sơ mẫu hoặc nhập thông tin rồi nhấn **Dự đoán chi phí**. Phần **Phân tích nhanh** cho biết dự đoán thay đổi bao nhiêu khi thay đổi riêng tình trạng hút thuốc, BMI hoặc tuổi.
+
+Để dự đoán bằng cùng mô hình trên dòng lệnh, truyền các trường cần thay đổi. Những trường còn lại dùng giá trị mặc định. Cờ `--json` xuất kết quả với chi phí dự đoán ở trường `prediction_usd`.
+
+```sh
 python 03_SourceCode/demo_predict.py --age 45 --bmi 35 --smoker yes --json
 ```
 
-Giao diện có nhập hồ sơ, hồ sơ mẫu, dự đoán, so sánh thay đổi đầu vào và thông tin mô hình.
-Demo dùng `03_SourceCode/models/demo_random_forest.joblib` (bundle Random Forest T28 từ nhánh `tran-tung`), đi kèm `model_metadata.json`. `train_model.py` chỉ ghi lại artifact demo này.
-Pipeline chính của notebook 02 vẫn là `models/best_model.joblib`, dùng với CLI `predict.py --model ... --csv ...` hoặc `--json ...`.
-Hai mô hình có quy trình huấn luyện khác nhau; số liệu T28 trên giao diện/video là kết quả lịch sử, không phải kết quả notebook 02 hiện tại. Notebook T28 tham chiếu nằm trong lịch sử commit `c1056cb`, đường dẫn `03_SourceCode/notebooks/test.ipynb`.
+Nếu thiếu `demo_random_forest.joblib`, cả hai chương trình demo đều gọi [train_model.py](train_model.py) để huấn luyện Random Forest trên toàn bộ 1.337 hồ sơ đã loại trùng và ghi lại mô hình cùng `models/model_metadata.json`. Pipeline demo nằm trong [model_utils.py](model_utils.py). Các chỉ số hiển thị trên giao diện lấy từ lần đánh giá T28. [Thông số mô hình demo](models/model_metadata.json) · [Video demo](demo/demo_video.mp4) · [Kịch bản](demo/demo_script.md)
 
-Video có sẵn: `03_SourceCode/demo/demo_video.mp4`; kịch bản và công cụ dựng video nằm cạnh video, các thư viện bổ sung trong `03_SourceCode/demo/requirements.txt`.
+Nếu cần quay và dựng lại video, cài thêm các thư viện trong [demo/requirements.txt](demo/requirements.txt).
 
-### Kiểm tra bản merge T40–T41 (03/12/2026)
+## Dự đoán bằng mô hình của notebook 02
 
-Đã kiểm tra cú pháp 12 file Python và `git diff --check`. Chưa xác nhận lại kiểm thử runtime trên Windows: môi trường Python 3.14.8 với requirements đã ghim bị treo khi import `scipy.special`, trước khi chạy test/CLI/Streamlit. Kết quả kiểm chứng hai notebook phía trên là của lần kiểm tra cấu trúc trước merge.
+Để dự đoán cho hai hồ sơ trong [CSV mẫu](examples/new_customers.csv), chạy lệnh sau.
+
+```sh
+python 03_SourceCode/predict.py --model 03_SourceCode/models/best_model.joblib --csv 03_SourceCode/examples/new_customers.csv
+```
+
+Để dự đoán cho một người, dùng `--json` và truyền một đối tượng có đủ sáu trường. Ví dụ trong **Windows CMD** dùng dấu `\` để giữ các dấu nháy kép bên trong JSON.
+
+```bat
+python 03_SourceCode/predict.py --model 03_SourceCode/models/best_model.joblib --json "{\"age\":27,\"sex\":\"female\",\"bmi\":23.4,\"children\":1,\"smoker\":\"no\",\"region\":\"northeast\"}"
+```
+
+Trong **Bash**, đặt đối tượng JSON trong dấu nháy đơn.
+
+```bash
+python 03_SourceCode/predict.py --model 03_SourceCode/models/best_model.joblib --json '{"age":27,"sex":"female","bmi":23.4,"children":1,"smoker":"no","region":"northeast"}'
+```
+
+| Trường | Giá trị được `predict.py` chấp nhận |
+|---|---|
+| `age`, `children` | Số nguyên không âm |
+| `bmi` | Số dương hữu hạn |
+| `sex` | `female`, `male` |
+| `smoker` | `yes`, `no` |
+| `region` | `northeast`, `northwest`, `southeast`, `southwest` |
+
+Mỗi hồ sơ phải có đúng sáu trường trên và đủ giá trị. CLI chấp nhận các cột theo thứ tự bất kỳ, bỏ khoảng trắng ở hai đầu và chuyển các giá trị phân loại về chữ thường. Đầu ra là JSON với mảng `predicted_charges`, mỗi phần tử là chi phí USD theo thứ tự hồ sơ. Khi dữ liệu hoặc tệp mô hình không hợp lệ, CLI ghi lỗi vào `stderr` và trả mã thoát 1.
+
+Chỉ nạp tệp `joblib` từ nguồn tin cậy. Giữ [modeling_common.py](modeling_common.py) cạnh `predict.py` để Python tìm được hàm tạo đặc trưng khi nạp pipeline.
+
+## Chạy lại thí nghiệm
+
+Hai notebook cùng đọc [data/insurance.csv](data/insurance.csv) và dùng [modeling_common.py](modeling_common.py) để tạo đặc trưng và tiền xử lý. Trong môi trường đã kích hoạt, đăng ký kernel của dự án rồi mở JupyterLab.
+
+```sh
+python -m ipykernel install --user --name insurance-ml --display-name "Python Insurance ML"
+python -m jupyterlab 03_SourceCode/notebooks
+```
+
+Trên Windows, [run_notebooks.cmd](../run_notebooks.cmd) cũng mở JupyterLab bằng Python trong `.venv`. Chọn kernel **Python Insurance ML** rồi dùng **Restart Kernel and Run All Cells**.
+
+1. [01_EDA_Preprocessing.ipynb](notebooks/01_EDA_Preprocessing.ipynb) dùng cùng hàm chia dữ liệu với notebook 02. Phân phối chi phí, tương tác giữa các đặc trưng và thí nghiệm ngoại lai được khảo sát trên 1.069 hồ sơ huấn luyện. Notebook minh họa pipeline tiền xử lý và lưu biểu đồ vào [figures/eda_preprocessing/](figures/eda_preprocessing/).
+2. [02_Modeling_Evaluation.ipynb](notebooks/02_Modeling_Evaluation.ipynb) tự đọc dữ liệu gốc, loại trùng rồi chia 1.069 hồ sơ huấn luyện và 268 hồ sơ kiểm tra, phân tầng theo `smoker` với seed 42. Notebook tinh chỉnh và chọn mô hình có RMSE trung bình thấp nhất qua đánh giá chéo 5 phần trên tập huấn luyện. Chạy các ô từ đầu để tạo dữ liệu trung gian trong `models/stages/`, cập nhật `models/best_model.joblib` và ghi kết quả vào [reports/](reports/) cùng [figures/modeling/](figures/modeling/).
+
+Để chạy cả hai notebook từ terminal và lưu kết quả vào chính các tệp notebook, chạy lệnh dưới đây với kernel đã đăng ký.
+
+```sh
+python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kernel_name=insurance-ml --ExecutePreprocessor.timeout=1800 03_SourceCode/notebooks/01_EDA_Preprocessing.ipynb 03_SourceCode/notebooks/02_Modeling_Evaluation.ipynb
+```
+
+Trong kết quả đi kèm kho mã nguồn, `ElasticNet_tuned` có RMSE trung bình khi đánh giá chéo là **4.598,35 USD**. Trên 268 hồ sơ kiểm tra, mô hình đạt RMSE **3.378,88 USD**, MAE **2.014,25 USD** và R² **0,9208**. [Bảng so sánh các mô hình](reports/t31_t32_model_comparison.csv) · [Cấu hình và kết quả tái lập](reports/t36_reproducibility.json)
+
+## Kiểm thử dự đoán
+
+```sh
+python -m unittest discover -s 03_SourceCode -p "test_predict.py" -v
+```
+
+Sáu ca kiểm thử trong [test_predict.py](test_predict.py) dùng một pipeline tạm để kiểm tra hàm dự đoán và CLI, gồm đầu vào dict/CSV/JSON, chuẩn hóa và sắp xếp cột, xử lý lỗi và kiểm tra đầu ra mô hình.

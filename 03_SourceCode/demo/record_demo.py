@@ -47,8 +47,6 @@ def open_preset(page: Page, name: str) -> None:
 def main() -> None:
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     SHOT_DIR.mkdir(parents=True, exist_ok=True)
-    for old in RAW_DIR.glob("*.webm"):
-        old.unlink()
 
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel="chrome", headless=True)
@@ -107,12 +105,13 @@ def main() -> None:
         settle(page, 3500)
         page.screenshot(path=str(SHOT_DIR / "09_limits.png"))
 
+        recording = page.video
         context.close()
+        output = RAW_DIR / "app_demo.webm"
+        recording.path().replace(output)
         browser.close()
 
-    videos = sorted(RAW_DIR.glob("*.webm"), key=lambda p: p.stat().st_mtime)
-    if videos:
-        print(f"Video : {videos[-1]} ({videos[-1].stat().st_size / 1e6:.1f} MB)")
+    print(f"Video : {output} ({output.stat().st_size / 1e6:.1f} MB)")
     print(f"Stills: {SHOT_DIR}")
 
 

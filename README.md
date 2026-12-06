@@ -11,16 +11,16 @@
 
 Dữ liệu và cả hai mô hình đã huấn luyện đều có sẵn trong kho. Chạy các lệnh sau từ thư mục gốc của dự án.
 
-**Windows** — mở Command Prompt (CMD) với Python 3.12 đã cài đặt.
+**Windows** — lần chạy kiểm chứng dùng Python 3.13.2. Mở Command Prompt (CMD) và chạy các lệnh sau.
 
 ```bat
-py -3.12 -m venv .venv
+py -3.13 -m venv .venv
 .venv\Scripts\activate.bat
-python -m pip install -r 03_SourceCode\requirements.txt
+python -X utf8 -m pip install -r 03_SourceCode\requirements.txt
 run_demo.cmd
 ```
 
-**Linux / macOS** — môi trường ghi nhận kết quả thực nghiệm dùng Python 3.14.10.
+**Linux / macOS** — lần chạy trước trên Linux dùng Python 3.14.10.
 
 ```bash
 python3.14 -m venv .venv
@@ -65,7 +65,7 @@ Notebook chọn **ElasticNet** vì mô hình đạt RMSE trung bình thấp nh�
 | Dự đoán bằng trung bình (`Dummy_mean`) | 12.098,18 | 12.012,59 | 9.080,77 | −0,0010 |
 | **ElasticNet đã tinh chỉnh** | **4.598,35** | **3.378,88** | **2.014,25** | **0,9208** |
 
-Trên 268 hồ sơ kiểm tra, dự đoán của ElasticNet lệch trung bình **2.014,25 USD** theo trị tuyệt đối. Bước khám phá dữ liệu đã khảo sát toàn bộ tập trước khi đánh giá. Khả năng áp dụng cho hồ sơ tại Việt Nam cần được kiểm chứng bằng dữ liệu địa phương. [Bảng so sánh đầy đủ](03_SourceCode/reports/t31_t32_model_comparison.csv) · [Cấu hình và kết quả tái lập](03_SourceCode/reports/t36_reproducibility.json)
+Trên 268 hồ sơ kiểm tra, dự đoán của ElasticNet lệch trung bình **2.014,25 USD** theo trị tuyệt đối. Hai notebook dùng chung phép chia. Các biểu đồ EDA và thử nghiệm ngoại lai chỉ dùng 1.069 mẫu huấn luyện. Khả năng áp dụng cho hồ sơ tại Việt Nam cần được kiểm chứng bằng dữ liệu địa phương. [Bảng so sánh đầy đủ](03_SourceCode/reports/t31_t32_model_comparison.csv) · [Cấu hình và kết quả tái lập](03_SourceCode/reports/t36_reproducibility.json)
 
 ## Chạy lại thí nghiệm và kiểm thử
 
@@ -85,11 +85,3 @@ Chạy bộ kiểm thử đầu vào, đầu ra và giao diện dòng lệnh c�
 ```sh
 python -m unittest discover -s 03_SourceCode -p "test_predict.py" -v
 ```
-
-## Tài liệu đi kèm
-
-| Tài liệu | Nội dung hiện có |
-|---|---|
-| [Báo cáo kỹ thuật](01_Report/) | Năm chương định dạng Word, từ giới thiệu bài toán đến kết luận và hướng phát triển |
-| [Slide thuyết trình](02_Slide/) | Bản PowerPoint *Báo cáo Tiến độ 01 – Medical Insurance Cost Prediction* |
-| [Video minh họa](03_SourceCode/demo/demo_video.mp4) | Bản ghi ứng dụng Streamlit dùng Random Forest, kèm [kịch bản demo](03_SourceCode/demo/demo_script.md) |
