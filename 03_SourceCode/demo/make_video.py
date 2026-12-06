@@ -4,7 +4,7 @@ Pipeline:
     1. Render slides (PIL + matplotlib).
     2. Generate Vietnamese narration (gTTS, cached in demo/audio).
     3. Encode one video segment per scene, with the live app recording in scene 5.
-    4. Concatenate video + audio and mux to demo/demo_video.mp4.
+    4. Concatenate video + audio and mux to 04_Video_Demo/demo_video.mp4 at the project root.
     5. Write demo/demo_script.md with timings and narration.
 
 Run from `03_SourceCode/`:
@@ -22,19 +22,18 @@ from pathlib import Path
 
 from imageio_ffmpeg import get_ffmpeg_exe
 
-from narration import AUDIO_DIR, SCENES, generate_audio
+from narration import AUDIO_DIR, PAD, SCENES, generate_audio
 from slides import SLIDE_DIR, render_all
 
 BASE_DIR = Path(__file__).resolve().parent
 SEGMENT_DIR = BASE_DIR / "segments"
 RAW_DIR = BASE_DIR / "raw"
 APP_VIDEO = RAW_DIR / "app_demo.webm"
-OUTPUT = BASE_DIR / "demo_video.mp4"
+OUTPUT = BASE_DIR.parents[1] / "04_Video_Demo" / "demo_video.mp4"
 SCRIPT_MD = BASE_DIR / "demo_script.md"
 
 FFMPEG = get_ffmpeg_exe()
 FPS = 30
-PAD = 0.7
 DEMO_INTRO_SECONDS = 2.5
 APP_TRIM_START = 1.0
 
@@ -269,7 +268,7 @@ def write_script(durations: dict[str, float], total: float) -> None:
         "- [ ] Quay màn hình 50–60 giây theo đúng thứ tự: preset rủi ro cao → dự đoán → what-if → preset trẻ → tab mô hình → tab giới thiệu.",
         "- [ ] Thay `demo/raw/app_demo.webm` bằng bản quay mới và chạy lại `python demo/make_video.py`.",
         "- [ ] Kiểm tra video bằng `ffprobe`: thời lượng 2:55–3:05, có tiếng, 1280×720.",
-        "- [ ] Đối chiếu số liệu trên slide với notebook `test.ipynb` (T28) trước khi nộp.",
+        "- [ ] Đối chiếu số liệu trên slide với `models/model_metadata.json` của Random Forest T28.",
         "",
         "## Ghi chú số liệu",
         "",
@@ -323,6 +322,7 @@ def main() -> None:
     concat_video(video_parts, video_only)
     concat_audio(audio_parts, audio_only)
 
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     run(
         [
             "-i",

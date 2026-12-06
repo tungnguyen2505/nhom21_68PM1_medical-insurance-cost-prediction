@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 # Chỉ cần cho việc quay lại demo và dựng video T41.
 # Cài sau khi đã cài 03_SourceCode/requirements.txt:
 #   python -m pip install -r demo/requirements.txt

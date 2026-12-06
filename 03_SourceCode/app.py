@@ -13,7 +13,7 @@ import joblib
 import pandas as pd
 import streamlit as st
 
-from model_utils import RAW_COLUMNS, load_dataset
+from model_utils import MAX_AGE, RAW_COLUMNS, load_dataset
 from train_model import MODEL_PATH, train_and_save
 
 st.set_page_config(
@@ -201,7 +201,7 @@ def main() -> None:
                 st.markdown("##### Hồ sơ đầu vào")
                 col_a, col_b = st.columns(2)
                 with col_a:
-                    age = st.slider("Tuổi", 18, 64, key="age")
+                    age = st.slider("Tuổi", 18, MAX_AGE, key="age")
                     bmi = st.number_input(
                         "BMI (kg/m²)",
                         min_value=15.0,
@@ -334,10 +334,6 @@ def main() -> None:
             bmi_25["bmi"] = 25.0
             pred_bmi_25 = float(model.predict(bmi_25)[0])
 
-            older = base.copy()
-            older["age"] = min(int(older["age"].iloc[0]) + 5, 64)
-            pred_older = float(model.predict(older)[0])
-
             st.markdown("#### Phân tích nhanh (what-if)")
             st.caption(
                 "Cùng các yếu tố khác, thay đổi một đặc điểm để xem chi phí dự đoán thay đổi thế nào."
@@ -355,29 +351,27 @@ def main() -> None:
                 f"{pred_bmi_25 - prediction:+,.0f} USD",
                 delta_color="inverse",
             )
-            w3.metric(
-                "Nếu thêm 5 tuổi",
-                f"${pred_older:,.0f}",
-                f"{pred_older - prediction:+,.0f} USD",
-                delta_color="inverse",
-            )
+            scenarios = {
+                "Hiện tại": prediction,
+                "Không hút thuốc": pred_no_smoke,
+                "BMI = 25": pred_bmi_25,
+            }
+            age_increase = min(5, MAX_AGE - record["age"])
+            if age_increase:
+                older = base.assign(age=record["age"] + age_increase)
+                pred_older = float(model.predict(older)[0])
+                age_label = f"Thêm {age_increase} tuổi"
+                scenarios[age_label] = pred_older
+                w3.metric(
+                    f"Nếu {age_label.lower()}",
+                    f"${pred_older:,.0f}",
+                    f"{pred_older - prediction:+,.0f} USD",
+                    delta_color="inverse",
+                )
+            else:
+                w3.caption(f"Hồ sơ đã đạt giới hạn {MAX_AGE} tuổi của mô hình demo.")
 
-            compare = pd.DataFrame(
-                {
-                    "Kịch bản": [
-                        "Hiện tại",
-                        "Không hút thuốc",
-                        "BMI = 25",
-                        "Thêm 5 tuổi",
-                    ],
-                    "Dự đoán (USD)": [
-                        prediction,
-                        pred_no_smoke,
-                        pred_bmi_25,
-                        pred_older,
-                    ],
-                }
-            )
+            compare = pd.DataFrame(scenarios.items(), columns=["Kịch bản", "Dự đoán (USD)"])
             st.bar_chart(
                 compare,
                 x="Kịch bản",
@@ -426,7 +420,7 @@ def main() -> None:
         st.subheader("Pipeline")
         st.markdown(
             """
-            1. **Feature engineering** (`add_features`): tạo `bmi_category`,
+            1. **Feature engineering** (`add_demo_features`): tạo `bmi_category`,
                `age_group`, `smoker_bmi`.
             2. **Tiền xử lý** (`ColumnTransformer`): biến số được impute median +
                `StandardScaler`; biến phân loại được impute most-frequent +

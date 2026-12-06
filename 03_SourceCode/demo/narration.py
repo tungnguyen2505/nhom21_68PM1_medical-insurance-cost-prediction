@@ -15,6 +15,7 @@ from imageio_ffmpeg import get_ffmpeg_exe
 BASE_DIR = Path(__file__).resolve().parent
 AUDIO_DIR = BASE_DIR / "audio"
 FFMPEG = get_ffmpeg_exe()
+PAD = 0.7
 
 SCENES = [
     {
@@ -124,6 +125,6 @@ if __name__ == "__main__":
     total = 0.0
     for scene in SCENES:
         seconds = durations[scene["id"]]
-        total += seconds + 1.0
+        total += seconds + PAD
         print(f"{scene['id']:<14} {seconds:6.2f}s  {scene['label']}")
     print(f"{'Tổng (kèm đệm)':<14} {total:6.2f}s")

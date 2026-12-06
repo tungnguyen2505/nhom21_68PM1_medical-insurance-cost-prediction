@@ -47,7 +47,7 @@ có thể thay bằng giọng đọc thật nếu quay lại bản chính thức
 - [ ] Quay màn hình 50–60 giây theo đúng thứ tự: preset rủi ro cao → dự đoán → what-if → preset trẻ → tab mô hình → tab giới thiệu.
 - [ ] Thay `demo/raw/app_demo.webm` bằng bản quay mới và chạy lại `python demo/make_video.py`.
 - [ ] Kiểm tra video bằng `ffprobe`: thời lượng 2:55–3:05, có tiếng, 1280×720.
-- [ ] Đối chiếu số liệu trên slide với notebook `test.ipynb` (T28) trước khi nộp.
+- [ ] Đối chiếu số liệu trên slide với `models/model_metadata.json` của Random Forest T28.
 
 ## Ghi chú số liệu
 

@@ -1,7 +1,6 @@
 """Shared feature engineering and model pipeline for the insurance demo.
 
-The notebook (`notebooks/test.ipynb`) and the deployed demo use the same
-steps.  Keeping them in one module avoids drift between training and serving.
+The demo retains the feature partitions from the historical T28 experiment.
 """
 
 from __future__ import annotations
@@ -17,6 +16,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 
 RANDOM_STATE = 42
+MAX_AGE = 64
 TARGET_COLUMN = "charges"
 RAW_COLUMNS = ["age", "sex", "bmi", "children", "smoker", "region"]
 NUM_COLS = ["age", "bmi", "children", "smoker_bmi"]
@@ -35,7 +35,12 @@ BEST_RF_PARAMS = {
 }
 
 
-def add_features(data: pd.DataFrame) -> pd.DataFrame:
+def add_demo_features(
+    data: pd.DataFrame,
+    *,
+    age_bins=(18, 25, 35, 45, 55, np.inf),
+    age_labels=("18-24", "25-34", "35-44", "45-54", "55+"),
+) -> pd.DataFrame:
     """Create the three engineered features used by the model."""
     out = data.copy()
     out["bmi_category"] = pd.cut(
@@ -46,12 +51,20 @@ def add_features(data: pd.DataFrame) -> pd.DataFrame:
     ).astype(str)
     out["age_group"] = pd.cut(
         out["age"],
-        bins=[17, 25, 35, 45, 55, np.inf],
-        labels=["18-25", "26-35", "36-45", "46-55", "56+"],
+        bins=age_bins,
+        labels=age_labels,
         right=False,
     ).astype(str)
     out["smoker_bmi"] = out["bmi"] * (out["smoker"] == "yes").astype(int)
     return out
+
+
+def add_features(data: pd.DataFrame) -> pd.DataFrame:
+    """Read older joblib pipelines whose fitted encoder expects the original keys."""
+    return add_demo_features(
+        data, age_bins=(17, 25, 35, 45, 55, np.inf),
+        age_labels=("18-25", "26-35", "36-45", "46-55", "56+"),
+    )
 
 
 def build_preprocessor() -> ColumnTransformer:
@@ -86,7 +99,7 @@ def build_pipeline(model=None) -> Pipeline:
         model = RandomForestRegressor(**BEST_RF_PARAMS)
     return Pipeline(
         [
-            ("features", FunctionTransformer(add_features)),
+            ("features", FunctionTransformer(add_demo_features)),
             ("prep", build_preprocessor()),
             ("model", model),
         ]

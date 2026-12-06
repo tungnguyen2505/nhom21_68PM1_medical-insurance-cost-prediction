@@ -6,7 +6,8 @@ Run from `03_SourceCode/`:
 
 The deployed model is retrained on 100% of the cleaned data (1,337 rows)
 after model selection.  The holdout metrics stored in the metadata come
-from the single 20% test evaluation in `notebooks/test.ipynb` (T28).
+from the T28 notebook at Git revision a09c436 (20% test, seed 42,
+unstratified). The consolidated modeling notebook uses a stratified split.
 """
 
 from __future__ import annotations

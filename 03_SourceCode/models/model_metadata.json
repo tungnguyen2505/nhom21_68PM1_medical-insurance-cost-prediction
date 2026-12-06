@@ -20,7 +20,7 @@
     "random_state": 42,
     "warm_start": false
   },
-  "trained_at_utc": "2026-12-02T10:54:55+00:00",
+  "trained_at_utc": "2026-12-06T06:42:00+00:00",
   "training_rows": 1337,
   "raw_features": [
     "age",
@@ -45,10 +45,10 @@
     "bmi_category_obese",
     "bmi_category_overweight",
     "bmi_category_underweight",
-    "age_group_26-35",
-    "age_group_36-45",
-    "age_group_46-55",
-    "age_group_56+"
+    "age_group_25-34",
+    "age_group_35-44",
+    "age_group_45-54",
+    "age_group_55+"
   ],
   "validation": {
     "cv_rmse": 4590.31,
@@ -78,7 +78,7 @@
       "importance": 0.038618
     },
     {
-      "feature": "age_group_56+",
+      "feature": "age_group_55+",
       "importance": 0.017376
     },
     {
@@ -90,7 +90,7 @@
       "importance": 0.010056
     },
     {
-      "feature": "age_group_46-55",
+      "feature": "age_group_45-54",
       "importance": 0.006668
     },
     {
@@ -98,11 +98,11 @@
       "importance": 0.002443
     },
     {
-      "feature": "age_group_26-35",
+      "feature": "age_group_25-34",
       "importance": 0.002014
     },
     {
-      "feature": "age_group_36-45",
+      "feature": "age_group_35-44",
       "importance": 0.00188
     },
     {

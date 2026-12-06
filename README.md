@@ -2,7 +2,7 @@
 
 Đồ án Học máy của **Nhóm 21** ước tính chi phí y tế do bảo hiểm ghi nhận cho một cá nhân tại Hoa Kỳ (`charges`, USD). Mô hình dùng sáu thông tin trong hồ sơ gồm tuổi, giới tính, BMI, số người phụ thuộc, tình trạng hút thuốc và vùng cư trú.
 
-[Báo cáo đồ án (Word)](01_Report/Bao_cao_BTL_Nhom21_Bien_tap.docx) · [Slide thuyết trình (PDF)](02_Slide/Slide_Thuyet_trinh_Nhom21.pdf) · [Video demo (3 phút)](03_SourceCode/demo/demo_video.mp4) · [Hướng dẫn mã nguồn](03_SourceCode/README.md)
+[Báo cáo đồ án (PDF)](01_Report/Bao_cao_BTL_Nhom21.pdf) · [Slide thuyết trình (PDF)](02_Slide/Slide_Thuyet_trinh_Nhom21.pdf) · [Video demo (3 phút)](04_Video_Demo/demo_video.mp4) · [Hướng dẫn mã nguồn](03_SourceCode/README.md)
 
 ## Kết quả thực nghiệm
 
@@ -37,7 +37,7 @@ run_demo.cmd
 python3.14 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r 03_SourceCode/requirements.txt
-python -m streamlit run 03_SourceCode/app.py
+(cd 03_SourceCode && python -m streamlit run app.py)
 ```
 
 Mở địa chỉ Streamlit hiển thị trong terminal. Chọn hồ sơ **Người hút thuốc, BMI cao** rồi bấm **Dự đoán chi phí**. Với hồ sơ này, khi chỉ đổi tình trạng hút thuốc sang “không”, dự đoán giảm từ **43.468 USD** xuống **9.528 USD**. Phần **Phân tích nhanh** còn cho phép so sánh với hai kịch bản đưa BMI về 25 hoặc tăng tuổi thêm 5 năm.

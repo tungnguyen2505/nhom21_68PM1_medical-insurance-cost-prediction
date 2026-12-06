@@ -1,7 +1,8 @@
 @echo off
-cd /d "%~dp0"
+setlocal
+cd /d "%~dp003_SourceCode" || exit /b 1
 set "OPENBLAS_NUM_THREADS=1"
 set "OMP_NUM_THREADS=1"
 set "PYTHONUTF8=1"
-".venv\Scripts\python.exe" -m streamlit run "03_SourceCode\app.py"
+"%~dp0.venv\Scripts\python.exe" -m streamlit run "app.py"
 if errorlevel 1 pause

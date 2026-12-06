@@ -1,4 +1,5 @@
-# Môi trường kiểm chứng: Python 3.14.10
+# -*- coding: utf-8 -*-
+# Windows: Python 3.13.2. Linux/macOS: Python 3.14 theo hướng dẫn dự án.
 # Ghim phiên bản chính xác (exact pin) cho các thư viện trực tiếp của dự án
 # nhằm đảm bảo tái lập kết quả thực nghiệm và tương thích khi nạp artifact joblib.
 

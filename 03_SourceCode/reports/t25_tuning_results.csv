@@ -2,7 +2,7 @@ model,best_cv_rmse_usd,best_params
 Ridge_tuned,4601.697982942419,{'model__alpha': 10.0}
 Lasso_tuned,4614.634266597558,{'model__alpha': 1.0}
 ElasticNet_tuned,4598.350647451727,"{'model__alpha': 0.1, 'model__l1_ratio': 0.8}"
-KNN_tuned,4837.132324019345,"{'model__n_neighbors': 15, 'model__weights': 'uniform'}"
+KNN_tuned,4837.132324019345,"{'model__metric': 'euclidean', 'model__n_neighbors': 15, 'model__weights': 'uniform'}"
 DecisionTree_tuned,5184.383016817502,"{'model__max_depth': 8, 'model__min_samples_leaf': 5}"
 RandomForest_tuned,4845.944475857772,"{'model__max_depth': 10, 'model__min_samples_leaf': 3}"
 HistGradientBoosting_log_randomized_search,4767.002117859857,"{'regressor__model__max_leaf_nodes': 15, 'regressor__model__max_iter': 200, 'regressor__model__learning_rate': 0.03, 'regressor__model__l2_regularization': 1.0}"

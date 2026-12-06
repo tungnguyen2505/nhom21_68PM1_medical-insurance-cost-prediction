@@ -42,8 +42,8 @@ class PredictionTests(unittest.TestCase):
 
     def cli(self, *args):
         return subprocess.run(
-            [sys.executable, str(HERE / "predict.py"), "--model",
-             str(self.model_path), *args], capture_output=True, text=True,
+            [sys.executable, "-X", "utf8", str(HERE / "predict.py"), "--model",
+             str(self.model_path), *args], capture_output=True, encoding="utf-8",
             cwd=self.temp.name,
         )
 
@@ -58,7 +58,6 @@ class PredictionTests(unittest.TestCase):
             result = self.cli(*args)
             self.assertEqual(result.returncode, 0, result.stderr)
             np.testing.assert_allclose(json.loads(result.stdout)["predicted_charges"], values)
-        print("Demo predictions (USD):", expected.tolist())
 
     def test_normalization_and_column_order(self):
         data = dict(reversed(list(SAMPLE.items())))
@@ -90,7 +89,30 @@ class PredictionTests(unittest.TestCase):
             with self.subTest(content=content), self.assertRaises(ValueError):
                 predict(path, self.model)
 
+    def test_csv_record_width(self):
+        path = Path(self.temp.name) / "width.csv"
+        header = ",".join(FEATURES) + "\n"
+        valid = '27,"female",23.4,1,no,northeast\n'
+        for row in ("2026," + valid, valid.rstrip() + ",\n", "27,female,23.4,1,no\n"):
+            for previous in ("", valid):
+                path.write_text(header + previous + row, encoding="utf-8-sig")
+                with self.subTest(row=row, previous=previous), self.assertRaises(ValueError):
+                    validate_input(path)
+        path.write_text(header + "2026," + valid, encoding="utf-8")
+        result = self.cli("--csv", str(path))
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("7 trường", result.stderr)
+        path.write_text(header + valid + "\n" + valid, encoding="utf-8-sig")
+        expected = self.model.predict(pd.DataFrame([SAMPLE, SAMPLE]))
+        np.testing.assert_allclose(predict(path, self.model), expected)
+
     def test_cli_errors(self):
+        csv_as_json = json.dumps(str(HERE / "examples/new_customers.csv"))
+        result = self.cli("--json", csv_as_json)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("đối tượng JSON", result.stderr)
         for args in [("--json", "{"), ("--json", "[]"),
                      ("--csv", str(Path(self.temp.name) / "missing.csv"))]:
             result = self.cli(*args)

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 import subprocess
 from pathlib import Path
 
@@ -10,11 +9,10 @@ from PIL import Image, ImageDraw, ImageFont
 
 from imageio_ffmpeg import get_ffmpeg_exe
 
-from narration import SCENES, generate_audio
-from make_video import PAD
+from narration import PAD, SCENES, generate_audio
+from make_video import OUTPUT as VIDEO, media_duration, mmss
 
 BASE_DIR = Path(__file__).resolve().parent
-VIDEO = BASE_DIR / "demo_video.mp4"
 OUT = BASE_DIR / "storyboard.png"
 TMP = BASE_DIR / "raw" / "storyboard"
 FFMPEG = get_ffmpeg_exe()
@@ -71,7 +69,8 @@ def main() -> None:
     title_font = ImageFont.truetype(FONT_BOLD, 24)
     cap_font = ImageFont.truetype(FONT_REG, 15)
     draw.text((margin, 16), "Storyboard T41 · Video demo 3 phút", font=title_font, fill="#0f172a")
-    draw.text((width - margin, 22), "1280×720 · 2:59", font=cap_font, fill="#475569", anchor="ra")
+    draw.text((width - margin, 22), f"1280×720 · {mmss(media_duration(VIDEO))}",
+              font=cap_font, fill="#475569", anchor="ra")
 
     for index, (label, moment) in enumerate(moments):
         row, col = divmod(index, 3)

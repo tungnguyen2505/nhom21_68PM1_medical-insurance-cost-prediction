@@ -71,9 +71,13 @@ Mở địa chỉ hiển thị trong terminal để nhập hồ sơ. Tab **Dự 
 python demo_predict.py --age 45 --sex male --bmi 35 --children 2 --smoker yes --region southeast --json
 ```
 
-Ở CLI demo, `--json` chọn **định dạng đầu ra**. Với mô hình đi kèm, trường `prediction_usd` cho kết quả **43.468,48 USD**. [Video demo](demo/demo_video.mp4) · [Kịch bản video](demo/demo_script.md) · [Thư viện để dựng lại video](demo/requirements.txt)
+Ở CLI demo, `--json` chọn **định dạng đầu ra**. Với mô hình đi kèm, trường `prediction_usd` cho kết quả **43.468,48 USD**. [Video demo](../04_Video_Demo/demo_video.mp4) · [Kịch bản video](demo/demo_script.md) · [Thư viện để dựng lại video](demo/requirements.txt)
 
 Để huấn luyện lại mô hình demo, chạy `python train_model.py`. Lệnh này khớp Random Forest trên toàn bộ 1.337 hồ sơ đã loại trùng và ghi lại `models/demo_random_forest.joblib` cùng `models/model_metadata.json`. Ứng dụng và CLI demo cũng tự thực hiện bước này nếu thiếu tệp mô hình. Các chỉ số đánh giá T28 được lưu kèm mô hình, trong đó RMSE trên tập kiểm tra là 4.311,08 USD. [Pipeline demo](model_utils.py) · [Mã huấn luyện](train_model.py) · [Thông số T28](models/model_metadata.json)
+
+T28 chia ngẫu nhiên 80/20 với seed 42. Có thể xem notebook gốc bằng `git show a09c436:03_SourceCode/notebooks/test.ipynb`. Các mốc nhóm tuổi của demo là 18–24, 25–34, 35–44, 45–54 và từ 55 tuổi.
+
+Để dựng lại video trên Windows, cài `python -m pip install -r demo/requirements.txt` và `python -m playwright install ffmpeg`. Mở ứng dụng ở cổng 8501. Máy cần có Google Chrome cho bước ghi hình. Trong terminal thứ hai, chạy `python demo/record_demo.py`, rồi `python demo/make_video.py` và `python demo/make_storyboard.py`. Lần tạo giọng đọc mới cần kết nối mạng tới Google.
 
 ## Tái lập thí nghiệm
 
@@ -91,6 +95,8 @@ Trên Windows có thể mở JupyterLab bằng [run_notebooks.cmd](../run_notebo
 | [01 · Khám phá dữ liệu và tiền xử lý](notebooks/01_EDA_Preprocessing.ipynb) | Khảo sát phân phối chi phí, tương tác giữa các biến và ảnh hưởng của ngoại lai trên tập huấn luyện. Lưu biểu đồ vào [figures/eda_preprocessing](figures/eda_preprocessing/). |
 | [02 · Huấn luyện và đánh giá](notebooks/02_Modeling_Evaluation.ipynb) | So sánh, tinh chỉnh và chọn mô hình theo RMSE trung bình của 5 phần đánh giá chéo trên tập huấn luyện. Các ô chạy theo thứ tự tạo tệp trung gian trong `models/stages/`, ghi lại `models/best_model.joblib` và lưu [bảng kết quả](reports/) cùng [biểu đồ đánh giá](figures/modeling/). |
 
+Notebook 02 lưu [hệ số của bốn mô hình tuyến tính](reports/t20_linear_coefficients.csv) ở T20 và [kết quả CV của tám tổ hợp k-NN](reports/t21_knn_distances.csv) ở T21. T30 so sánh ElasticNet và HistGradientBoosting trên cùng năm fold. Có thể đối chiếu [RMSE từng điểm](reports/t30_curves.csv) với [learning curve](figures/modeling/learning_curve.png) và [validation curve](figures/modeling/validation_curve.png).
+
 Để thực thi cả hai notebook từ terminal với kernel trên và lưu đầu ra vào chính các tệp notebook, dùng lệnh sau.
 
 ```sh
@@ -101,10 +107,10 @@ Kết quả đi kèm chọn `ElasticNet_tuned` với RMSE đánh giá chéo **4.
 
 ## Kiểm thử dự đoán
 
-Trong Windows Command Prompt, chạy `set "PYTHONUTF8=1"` nếu đang dùng một terminal mới để tiến trình kiểm thử và các tiến trình Python con cùng đọc thông báo lỗi tiếng Việt bằng UTF-8.
-
 ```sh
-python -m unittest discover -s . -p "test_predict.py" -v
+python -m unittest discover -s . -p "test_*.py" -v
 ```
 
-Sáu ca kiểm thử dùng một pipeline tạm để kiểm tra hàm dự đoán và CLI, bao gồm luồng CSV/JSON, thứ tự cột, chuẩn hóa giá trị, xử lý đầu vào sai và kiểm tra đầu ra của mô hình. [test_predict.py](test_predict.py)
+Bộ kiểm thử bao phủ đầu vào CSV/JSON, số trường từng dòng CSV, đầu ra CLI khi tự huấn luyện, nhóm tuổi trong mô hình đã lưu và kịch bản tăng tuổi trên Streamlit. [Kiểm thử dự đoán](test_predict.py) · [Kiểm thử demo](test_demo.py)
+
+**T42, kiểm tra ngày 06/12/2026 trên Windows.** Nhóm chạy kiểm tra bằng Python 3.13.2 trong venv mới, cài hai tệp phụ thuộc của dự án và demo. `pip check` thành công. Hai notebook chạy từ dữ liệu nguồn với 18 và 19 ô mã; cả 10 kiểm thử đều đạt. Đã kiểm tra dự đoán JSON/CSV, hai tệp khởi động Windows, quay giao diện và dựng lại video. Hai mô hình huấn luyện lại cho dự đoán khớp với mô hình đi kèm trên 1.337 hồ sơ.

@@ -11,11 +11,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 
 import joblib
 import pandas as pd
 
-from model_utils import RAW_COLUMNS
+from model_utils import MAX_AGE, RAW_COLUMNS
 from train_model import MODEL_PATH, train_and_save
 
 SEX_LABELS = {"female": "Nữ", "male": "Nam"}
@@ -25,8 +26,8 @@ REGIONS = ["northeast", "northwest", "southeast", "southwest"]
 
 def load_bundle() -> dict:
     if not MODEL_PATH.exists():
-        print("Chưa có mô hình, đang huấn luyện trên toàn bộ dữ liệu...")
-        return train_and_save(verbose=True)
+        print("Chưa có mô hình, đang huấn luyện trên toàn bộ dữ liệu...", file=sys.stderr)
+        return train_and_save(verbose=False)
     return joblib.load(MODEL_PATH)
 
 
@@ -58,7 +59,7 @@ def main() -> None:
     parser = build_parser()
     args = parser.parse_args()
 
-    if not 18 <= args.age <= 64:
+    if not 18 <= args.age <= MAX_AGE:
         parser.error("--age phải trong khoảng 18-64")
     if not 15 <= args.bmi <= 55:
         parser.error("--bmi phải trong khoảng 15-55")

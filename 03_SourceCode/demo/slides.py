@@ -485,9 +485,9 @@ def render_conclusion(path: Path) -> None:
             "TÁI LẬP",
             "#2563eb",
             [
-                ("Notebook", "test.ipynb"),
-                ("Demo", "app.py · predict.py"),
-                ("Video", "demo/demo_video.mp4"),
+                ("Huấn luyện demo", "train_model.py"),
+                ("Demo", "app.py · demo_predict.py"),
+                ("Video · 04_Video_Demo/", "demo_video.mp4"),
             ],
         ),
     ]

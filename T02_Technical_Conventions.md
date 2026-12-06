@@ -49,7 +49,7 @@
 * **Quy tắc đặt tên:**
   * Biến, hàm, tên cột dữ liệu mới: dùng `snake_case` (ví dụ: `bmi_category`, `age_group`, `smoker_bmi`, `obese_smoker`, `age_squared`).
   * Hằng số cấu hình: dùng `UPPER_SNAKE_CASE` (ví dụ: `RANDOM_SEED = 42`, `TEST_SIZE = 0.2`).
-* **Đường dẫn tương đối:** Mọi notebook nằm trong `03_SourceCode/notebooks/` phải dùng đường dẫn tương đối (ví dụ: `../../data/insurance.csv`, `../models/best_model.joblib`). Tuyệt đối không để đường dẫn tuyệt đối của máy cá nhân hay Google Drive (`/content/drive/...`) trong file nộp chính thức.
+* **Đường dẫn tương đối:** Mọi notebook nằm trong `03_SourceCode/notebooks/` phải dùng đường dẫn tương đối (ví dụ: `../data/insurance.csv`, `../models/best_model.joblib`). Tuyệt đối không để đường dẫn tuyệt đối của máy cá nhân hay Google Drive (`/content/drive/...`) trong file nộp chính thức.
 * **Chú thích:** Mỗi khối biểu đồ hoặc mô hình trong Notebook phải đi kèm cell Markdown giải thích ngắn gọn lý do thực hiện và nhận xét rút ra từ kết quả.
 
 ---
@@ -74,21 +74,16 @@ Các đường dẫn sau được tính từ thư mục gốc của project.
 .
 ├── T02_Technical_Conventions.md
 ├── README.md
-├── data/
-│   ├── insurance.csv
-│   └── README.md
 ├── 01_Report/
 │   ├── Chuong_1_Gioi_thieu_bai_toan_va_muc_tieu.docx
 │   └── Chuong_4_Ket_qua_thuc_nghiem_va_danh_gia.docx
 └── 03_SourceCode/
+    ├── data/
+    │   ├── insurance.csv
+    │   └── README.md
     ├── notebooks/
     │   ├── 01_EDA_Preprocessing.ipynb
-    │   ├── T11_T15_Data_Baseline.ipynb
-    │   ├── T25_Model_Selection_CV.ipynb
-    │   ├── T31_T32_Test_Comparison.ipynb
-    │   ├── 02_Modeling_Evaluation.ipynb
-    │   ├── draft_N3_T33_ErrorAnalysis.ipynb
-    │   └── draft_Feature_Importance.ipynb
+    │   └── 02_Modeling_Evaluation.ipynb
     ├── reports/                            # Bảng kết quả CV, tinh chỉnh, Test và tái lập
     ├── figures/                            # Biểu đồ EDA và đánh giá mô hình
     ├── models/
@@ -104,4 +99,4 @@ Các đường dẫn sau được tính từ thư mục gốc của project.
 
 ### Quy cách gói nộp cuối kỳ
 
-Trong thư mục nộp `[Ten_Nhom]_[Ma_Lop]_Medical_Insurance_Cost_Prediction/`, đặt báo cáo PDF ở `01_Report/Bao_cao_BTL_[Ten_Nhom].pdf` (15–25 trang A4, Times New Roman 13, giãn dòng 1,3–1,5) và slide PDF ở `02_Slide/Slide_Thuyet_trinh_[Ten_Nhom].pdf` (12–15 trang). Rubric quy định phần dữ liệu ở `03_SourceCode/data/` gồm dữ liệu gốc hoặc mô tả cách tải và nguồn. Trong project đang làm việc, dữ liệu gốc ở [data/insurance.csv](data/insurance.csv) và thông tin nguồn ở [data/README.md](data/README.md). Video demo dự phòng dài 3 phút, nếu có, đặt ở `04_Video_Demo/`.
+Trong thư mục nộp `[Ten_Nhom]_[Ma_Lop]_Medical_Insurance_Cost_Prediction/`, đặt báo cáo PDF ở `01_Report/Bao_cao_BTL_[Ten_Nhom].pdf` (15–25 trang A4, Times New Roman 13, giãn dòng 1,3–1,5) và slide PDF ở `02_Slide/Slide_Thuyet_trinh_[Ten_Nhom].pdf` (12–15 trang). Rubric quy định phần dữ liệu ở `03_SourceCode/data/` gồm dữ liệu gốc hoặc mô tả cách tải và nguồn. [Dữ liệu gốc](03_SourceCode/data/insurance.csv) · [Thông tin nguồn](03_SourceCode/data/README.md). Video demo dự phòng dài 3 phút, nếu có, đặt ở `04_Video_Demo/`.
