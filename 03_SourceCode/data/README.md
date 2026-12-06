@@ -2,10 +2,9 @@
 
 ## Nguồn
 - Nguồn tải trực tiếp: https://github.com/stedy/Machine-Learning-with-R-datasets/blob/master/insurance.csv
-- Theo đối chiếu của nhóm, file giống bộ Kaggle: Medical Cost Personal Datasets (tác giả đăng: Miri Choi)
+- Kaggle: Medical Cost Personal Datasets (tác giả đăng: Miri Choi)
   https://www.kaggle.com/datasets/mirichoi0218/insurance
 - Gốc của bộ dữ liệu: Brett Lantz, "Machine Learning with R", Packt Publishing.
-- Ngày tải về: 14/11/2026
 - File: `insurance.csv` (1338 dòng, 7 cột)
 
 ## Mô tả các cột
@@ -27,5 +26,5 @@
 ## Ghi chú
 - Thời gian và phương pháp thu thập dữ liệu chưa được xác minh đầy đủ.
 - Giấy phép sử dụng: xem mục License trên trang Kaggle ở trên.
-- Không chỉnh sửa file gốc. Hai notebook trong `../notebooks/` đọc file này; notebook 01 phân tích và tiền xử lý, notebook 02 huấn luyện và đánh giá. Dữ liệu gốc được giữ nguyên.
+- Không chỉnh sửa file gốc. 
 
