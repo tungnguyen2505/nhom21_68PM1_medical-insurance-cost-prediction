@@ -2,7 +2,7 @@
 
 Đồ án Học máy của **Nhóm 21** ước tính chi phí y tế do bảo hiểm ghi nhận cho một cá nhân tại Hoa Kỳ (`charges`, USD). Mô hình dùng sáu thông tin trong hồ sơ gồm tuổi, giới tính, BMI, số người phụ thuộc, tình trạng hút thuốc và vùng cư trú.
 
-[Báo cáo đồ án (PDF)](01_Report/Bao_cao_BTL_Nhom21.pdf) · [Slide thuyết trình (PDF)](02_Slide/Slide_Thuyet_trinh_Nhom21.pdf) · [Video demo (3 phút)](04_Video_Demo/demo_video.mp4) · [Hướng dẫn mã nguồn](03_SourceCode/README.md)
+[Báo cáo đồ án (PDF)](01_Report/Bao_cao_BTL_Nhom21.pdf) · [Slide thuyết trình (PDF)](02_Slide/Slide_Thuyet_trinh_Nhom21.pdf) · [Hướng dẫn mã nguồn](03_SourceCode/README.md)
 
 ## Kết quả thực nghiệm
 
@@ -17,7 +17,7 @@ Trên tập kiểm tra, dự đoán của ElasticNet lệch trung bình khoảng
 
 ## Chạy ứng dụng Streamlit
 
-Ứng dụng và video dùng **Random Forest** từ thí nghiệm T28. Mô hình demo đã được huấn luyện trên toàn bộ 1.337 hồ sơ sau khi loại trùng. Các chỉ số trên giao diện lấy từ lần đánh giá T28. Cả mô hình demo và pipeline ElasticNet đều có sẵn trong kho. [Thông số Random Forest](03_SourceCode/models/model_metadata.json)
+Ứng dụng dùng **Random Forest** từ thí nghiệm T28. Mô hình demo đã được huấn luyện trên toàn bộ 1.337 hồ sơ sau khi loại trùng. Các chỉ số trên giao diện lấy từ lần đánh giá T28. Cả mô hình demo và pipeline ElasticNet đều có sẵn trong kho. [Thông số Random Forest](03_SourceCode/models/model_metadata.json)
 
 Chạy các lệnh sau từ **thư mục gốc** của dự án.
 

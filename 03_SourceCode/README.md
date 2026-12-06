@@ -71,13 +71,11 @@ Mở địa chỉ hiển thị trong terminal để nhập hồ sơ. Tab **Dự 
 python demo_predict.py --age 45 --sex male --bmi 35 --children 2 --smoker yes --region southeast --json
 ```
 
-Ở CLI demo, `--json` chọn **định dạng đầu ra**. Với mô hình đi kèm, trường `prediction_usd` cho kết quả **43.468,48 USD**. [Video demo](../04_Video_Demo/demo_video.mp4) · [Kịch bản video](demo/demo_script.md) · [Thư viện để dựng lại video](demo/requirements.txt)
+Ở CLI demo, `--json` chọn **định dạng đầu ra**. Với mô hình đi kèm, trường `prediction_usd` cho kết quả **43.468,48 USD**.
 
 Để huấn luyện lại mô hình demo, chạy `python train_model.py`. Lệnh này khớp Random Forest trên toàn bộ 1.337 hồ sơ đã loại trùng và ghi lại `models/demo_random_forest.joblib` cùng `models/model_metadata.json`. Ứng dụng và CLI demo cũng tự thực hiện bước này nếu thiếu tệp mô hình. Các chỉ số đánh giá T28 được lưu kèm mô hình, trong đó RMSE trên tập kiểm tra là 4.311,08 USD. [Pipeline demo](model_utils.py) · [Mã huấn luyện](train_model.py) · [Thông số T28](models/model_metadata.json)
 
 T28 chia ngẫu nhiên 80/20 với seed 42. Có thể xem notebook gốc bằng `git show a09c436:03_SourceCode/notebooks/test.ipynb`. Các mốc nhóm tuổi của demo là 18–24, 25–34, 35–44, 45–54 và từ 55 tuổi.
-
-Để dựng lại video trên Windows, cài `python -m pip install -r demo/requirements.txt` và `python -m playwright install ffmpeg`. Mở ứng dụng ở cổng 8501. Máy cần có Google Chrome cho bước ghi hình. Trong terminal thứ hai, chạy `python demo/record_demo.py`, rồi `python demo/make_video.py` và `python demo/make_storyboard.py`. Lần tạo giọng đọc mới cần kết nối mạng tới Google.
 
 ## Tái lập thí nghiệm
 
